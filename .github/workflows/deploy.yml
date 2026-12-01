@@ -1,10 +1,14 @@
-name: Deploy my-community to GitHub Pages
+name: Deploy to GitHub Pages
 
+# 한 저장소에는 Pages 사이트가 하나뿐이므로 두 앱을 함께 빌드해 배포한다
+#   /web-building/           → lecture1/my-community
+#   /web-building/mini_sns/  → lecture1/mini_sns
 on:
   push:
     branches: [main]
     paths:
       - 'lecture1/my-community/**'
+      - 'lecture1/mini_sns/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -17,30 +21,51 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-defaults:
-  run:
-    working-directory: lecture1/my-community
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # 공개용(publishable) 키 — 빌드된 JS에 포함되는 값이며, 데이터 접근은 Supabase RLS로 보호됩니다.
-      VITE_SUPABASE_URL: https://tszaeqebgzqoqmwvfokk.supabase.co
-      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Jljd2psUx1NeTK-vPaoUoA_vdhtjc3T
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: lecture1/my-community/package-lock.json
-      - run: npm ci
-      - run: npm run build
+          cache-dependency-path: |
+            lecture1/my-community/package-lock.json
+            lecture1/mini_sns/package-lock.json
+
+      - name: Build my-community
+        working-directory: lecture1/my-community
+        env:
+          # 공개용(publishable) 키 — 빌드된 JS에 포함되는 값이며, 데이터 접근은 Supabase RLS로 보호됩니다.
+          VITE_SUPABASE_URL: https://tszaeqebgzqoqmwvfokk.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Jljd2psUx1NeTK-vPaoUoA_vdhtjc3T
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build mini_sns
+        working-directory: lecture1/mini_sns
+        env:
+          VITE_SUPABASE_URL: https://irlzxuwugutduqdgirmm.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_TWshNM5fjmZMllwmkavKzQ_huNl1gj8
+          # 저장소 Settings → Secrets → Actions 에 UNSPLASH_ACCESS_KEY 를 등록하면 Unsplash 이미지 사용
+          # (없으면 dog.ceo / thecatapi 이미지로 대체)
+          VITE_UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Combine sites
+        run: |
+          mkdir -p _site/mini_sns
+          cp -r lecture1/my-community/dist/. _site/
+          cp -r lecture1/mini_sns/dist/. _site/mini_sns/
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: lecture1/my-community/dist
+          path: _site
 
   deploy:
     needs: build
