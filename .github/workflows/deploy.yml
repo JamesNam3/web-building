@@ -1,0 +1,53 @@
+name: Deploy my-community to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lecture1/my-community/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: lecture1/my-community
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # 공개용(publishable) 키 — 빌드된 JS에 포함되는 값이며, 데이터 접근은 Supabase RLS로 보호됩니다.
+      VITE_SUPABASE_URL: https://tszaeqebgzqoqmwvfokk.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Jljd2psUx1NeTK-vPaoUoA_vdhtjc3T
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lecture1/my-community/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: lecture1/my-community/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
