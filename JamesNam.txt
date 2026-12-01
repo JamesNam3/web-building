@@ -1,0 +1,50 @@
+261117=============================
+
+https://hw5511.github.io/vibe-web/setup
+
+VisualStudio
+
+irm https://claude.ai/install.ps1 | iex
+
+mac OS
+curl -fsSL https://claude.ai/install.sh | bash
+
+claude --version
+
+Test-Path "$env:USERPROFILE\.local\bin\claude.exe"
+
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\.local\bin", "User")
+
+claude
+
+node.js와 필요한 것들 알아서 설치해 줘 
+
+/model => sonnet
+/usage
+
+통합 세팅 프롬프트(복사해서 Claude에게 붙여넣기)
+
+Claude Code 자동 설정 프롬프트(복붙)
+
+! gh auth login
+
+설정 완료 확인(복붙)
+261118=============================
+ui_test 프로젝트 생성 명령문 실행
+
+3분할 하기
+
+cd ui_test
+
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+npm run dev
+
+ui 요소 구현하기 명령문 실행
+
+시맨틱 태그
+
+https://tuv.com/kr-ko/consumer-products-retail?wt_mc=SEA.Ads.Google.KR26_X00_CWAWA.KR26_X00_CWAWA4_GA.Search_Paid.&cpid=KR26_X00_CWAWA4_GA&utm_medium=Search_Paid&utm_source=google&utm_id=KR26_X00_CWAWA4_GA_P&utm_content=200106262766&utm_campaign=CWAWA&utm_term=product%20compliance_p&gad_source=1&gad_campaignid=24379151898&gbraid=0AAAAAD7a9hDdDs-5_fexiH0OZvNMkfbDK&gclid=Cj0KCQiAk_DXBhCoARIsAHE-omPHXveL9PKQc-3rOcFk8k6MNsPsyLrUqwr4RLSrunC6rbeYj5TYbMoaAoaREALw_wcB
+261123=============================
+
+

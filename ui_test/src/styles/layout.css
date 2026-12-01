@@ -1,0 +1,8 @@
+/* 레이아웃 관련 스타일 */
+.page-header {
+  text-align: center;
+}
+
+.section {
+  scroll-margin-top: 24px;
+}
