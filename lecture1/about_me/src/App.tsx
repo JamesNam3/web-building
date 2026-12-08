@@ -13,10 +13,27 @@ import AdminPage from './pages/AdminPage'
 import HomePage from './pages/HomePage'
 import { tokens } from './theme'
 
+const TITLES: Record<string, string> = {
+  '/': 'James Nam · AX/DX Consultant',
+  '/about': 'About Me · James Nam (남성휘)',
+  '/admin': '관리자 · James Nam',
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    // 페이지별 제목 + 관리자 화면은 검색엔진 색인 제외
+    document.title = TITLES[pathname] ?? TITLES['/']
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+    if (pathname === '/admin') {
+      if (!robots) {
+        robots = document.createElement('meta')
+        robots.name = 'robots'
+        document.head.appendChild(robots)
+      }
+      robots.content = 'noindex, nofollow'
+    } else robots?.remove()
   }, [pathname])
   return null
 }
