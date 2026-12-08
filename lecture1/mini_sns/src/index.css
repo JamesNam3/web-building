@@ -353,3 +353,23 @@ em { font-style: normal; }
   .step-label { font-size: 0.72rem; }
   .row-between { flex-wrap: wrap; }
 }
+
+/* ---------- 인증: 비밀번호 표시 · 안내 ---------- */
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { width: 100%; padding-right: 72px; }
+.password-toggle {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: none; background: var(--orange-soft); color: var(--orange-dark); border-radius: 999px;
+  padding: 4px 10px; font: inherit; font-size: 0.8rem; cursor: pointer;
+}
+.password-toggle:hover { filter: brightness(0.97); }
+.auth-notice-ok { background: #e3f4e7; color: #2f6b40; text-align: left; }
+.auth-notice-error { background: #fdeaea; color: #a33b37; text-align: left; }
+.auth-links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.9rem; }
+.auth-links a, .auth-link-btn { color: var(--orange-dark); }
+.auth-link-btn { background: none; border: none; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.auth-link-btn:disabled { color: var(--muted); cursor: default; }
+.pw-match { margin: -6px 0 0; font-size: 0.85rem; }
+.pw-match.ok { color: #3f9b5b; }
+.pw-match.bad { color: var(--danger); }
+.auth-card fieldset.auth-fields { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }

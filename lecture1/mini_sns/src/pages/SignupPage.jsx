@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PET_TYPES, PHONE_RE, USERNAME_RE } from '../lib/constants'
-import { supabase } from '../lib/supabase'
+import { CONFIG_ERROR, authErrorMessage, logAuthError } from '../lib/authErrors'
+import { authRedirectUrl } from '../lib/authRedirect'
+import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const INITIAL = {
   username: '',
@@ -47,6 +49,8 @@ export default function SignupPage() {
       return setError('전화번호 형식을 확인해 주세요. (예: 010-1234-5678)')
     }
 
+    if (!isSupabaseConfigured) return setError(authErrorMessage(CONFIG_ERROR, 'signup'))
+
     setBusy(true)
     const available = await checkUsername()
     if (!available) {
@@ -59,7 +63,7 @@ export default function SignupPage() {
       email: form.email.trim(),
       password: form.password, // Supabase Auth가 bcrypt로 암호화해 저장
       options: {
-        emailRedirectTo: window.location.origin + import.meta.env.BASE_URL,
+        emailRedirectTo: authRedirectUrl(),
         // DB 트리거(handle_new_auth_user)가 이 정보로 users 행을 만든다
         data: {
           username,
@@ -74,8 +78,8 @@ export default function SignupPage() {
     })
     setBusy(false)
     if (err) {
-      if (err.message.includes('already registered')) return setError('이미 가입된 이메일이에요.')
-      return setError(err.message)
+      logAuthError('signup', err)
+      return setError(authErrorMessage(err, 'signup'))
     }
     if (data.session) navigate('/', { replace: true })
     else setNotice('가입 완료! 메일함에서 인증 링크를 누른 뒤 로그인해 주세요. 🐾')
