@@ -3,12 +3,14 @@ name: Deploy to GitHub Pages
 # 한 저장소에는 Pages 사이트가 하나뿐이므로 두 앱을 함께 빌드해 배포한다
 #   /web-building/           → lecture1/my-community
 #   /web-building/mini_sns/  → lecture1/mini_sns
+#   /web-building/about_me/  → lecture1/about_me
 on:
   push:
     branches: [main]
     paths:
       - 'lecture1/my-community/**'
       - 'lecture1/mini_sns/**'
+      - 'lecture1/about_me/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -33,6 +35,7 @@ jobs:
           cache-dependency-path: |
             lecture1/my-community/package-lock.json
             lecture1/mini_sns/package-lock.json
+            lecture1/about_me/package-lock.json
 
       - name: Build my-community
         working-directory: lecture1/my-community
@@ -56,11 +59,18 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build about_me
+        working-directory: lecture1/about_me
+        run: |
+          npm ci
+          npm run build
+
       - name: Combine sites
         run: |
-          mkdir -p _site/mini_sns
+          mkdir -p _site/mini_sns _site/about_me
           cp -r lecture1/my-community/dist/. _site/
           cp -r lecture1/mini_sns/dist/. _site/mini_sns/
+          cp -r lecture1/about_me/dist/. _site/about_me/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
