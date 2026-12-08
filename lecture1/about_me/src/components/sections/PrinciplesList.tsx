@@ -1,0 +1,47 @@
+import Box from '@mui/material/Box'
+import Typography from '@mui/material/Typography'
+import type { PrincipleItem } from '../../data/types'
+import { tokens } from '../../theme'
+import Reveal from '../common/Reveal'
+
+/** 일하는 원칙 — 번호 + 원칙 + 의미 + 실제 적용 사례 */
+export default function PrinciplesList({ items, compact = false }: { items: PrincipleItem[]; compact?: boolean }) {
+  return (
+    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 0, md: 0 }, mt: 4, borderTop: `1px solid ${tokens.line}` }}>
+      {items.map((it, i) => (
+        <Reveal key={it.id} delay={Math.min(i * 0.05, 0.2)}>
+          <Box
+            component="article"
+            sx={{
+              height: '100%',
+              py: { xs: 3, md: 3.5 },
+              pr: { md: i % 2 === 0 ? 4 : 0 },
+              pl: { md: i % 2 === 1 ? 4 : 0 },
+              borderBottom: `1px solid ${tokens.line}`,
+              borderLeft: { md: i % 2 === 1 ? `1px solid ${tokens.line}` : 'none' },
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5 }}>
+              <Typography className="mono" sx={{ fontSize: 13, fontWeight: 600, color: tokens.ink, bgcolor: tokens.accentSoft, px: 0.75, borderRadius: 1 }}>
+                {String(i + 1).padStart(2, '0')}
+              </Typography>
+              <Typography className="mono" sx={{ fontSize: 12, color: tokens.muted, letterSpacing: '0.02em' }}>
+                {it.english}
+              </Typography>
+            </Box>
+            <Typography component="h4" sx={{ fontSize: { xs: 20, md: 22 }, fontWeight: 700, letterSpacing: '-0.025em', mt: 1.25 }}>
+              {it.title}
+            </Typography>
+            <Typography sx={{ fontSize: 15.5, color: tokens.ink2, mt: 1 }}>{it.meaning}</Typography>
+            {!compact && it.example && (
+              <Box sx={{ mt: 2, pl: 1.75, borderLeft: `2px solid ${tokens.sage}` }}>
+                <Typography sx={{ fontSize: 12, fontWeight: 700, color: tokens.sageInk }}>실제 적용</Typography>
+                <Typography sx={{ fontSize: 14.5, color: tokens.ink, mt: 0.25 }}>{it.example}</Typography>
+              </Box>
+            )}
+          </Box>
+        </Reveal>
+      ))}
+    </Box>
+  )
+}

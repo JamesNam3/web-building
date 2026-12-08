@@ -1,0 +1,199 @@
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
+import Snackbar from '@mui/material/Snackbar'
+import Typography from '@mui/material/Typography'
+import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
+import { useRef, useState, type ChangeEvent } from 'react'
+import { useAboutMe } from '../../context/AboutMeContext'
+import { tokens } from '../../theme'
+
+type Confirm = 'discard' | 'reset' | 'exit' | null
+
+function formatTime(iso: string | null) {
+  if (!iso) return '아직 저장한 적 없음'
+  const d = new Date(iso)
+  return `마지막 저장 ${d.toLocaleDateString('ko-KR')} ${d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`
+}
+
+/** 편집 모드 하단 고정 바 — 저장·되돌리기·JSON 내보내기/가져오기·편집 종료 */
+export default function EditBar() {
+  const { dirty, savedAt, save, discard, resetToDefaults, importJson, exportJson, exitEditMode } = useAboutMe()
+  const [toast, setToast] = useState('')
+  const [confirm, setConfirm] = useState<Confirm>(null)
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const doSave = () => {
+    try {
+      save()
+      setToast('저장했어요. 이 브라우저에서 Home과 About Me에 반영돼요.')
+    } catch (e) {
+      setToast(e instanceof Error ? e.message : '저장하지 못했어요.')
+    }
+  }
+
+  const doExport = () => {
+    const blob = new Blob([exportJson()], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `about-me-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(a.href)
+    setMenu(null)
+  }
+
+  const onImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      importJson(await file.text())
+      setToast('불러왔어요. 확인 후 저장을 눌러 주세요.')
+    } catch (err) {
+      setToast(err instanceof Error ? `불러오지 못했어요: ${err.message}` : '불러오지 못했어요.')
+    }
+  }
+
+  const runConfirm = () => {
+    if (confirm === 'discard') discard()
+    if (confirm === 'reset') resetToDefaults()
+    if (confirm === 'exit') exitEditMode()
+    setConfirm(null)
+  }
+
+  const confirmText: Record<Exclude<Confirm, null>, [string, string]> = {
+    discard: ['변경 취소', '마지막으로 저장한 상태로 되돌릴까요? 저장하지 않은 변경은 사라져요.'],
+    reset: ['기본값으로 초기화', '처음 제공된 내용으로 바꿀까요? 저장을 눌러야 실제로 반영돼요.'],
+    exit: ['편집 종료', '저장하지 않은 변경이 있어요. 버리고 편집을 끝낼까요?'],
+  }
+
+  return (
+    <>
+      <Box sx={{ height: 88 }} aria-hidden />
+      <Box
+        role="region"
+        aria-label="편집 도구"
+        sx={{
+          position: 'fixed',
+          left: '50%',
+          bottom: { xs: 12, md: 20 },
+          transform: 'translateX(-50%)',
+          zIndex: 1200,
+          width: 'min(760px, calc(100% - 24px))',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          p: 1,
+          pl: 2,
+          borderRadius: 3,
+          bgcolor: tokens.ink,
+          color: tokens.bg,
+          boxShadow: '0 12px 32px rgba(27,36,51,0.28)',
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, flex: 1 }}>
+          <Box
+            aria-hidden
+            sx={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, bgcolor: dirty ? tokens.accent : tokens.sage }}
+          />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }} noWrap>
+              {dirty ? '저장하지 않은 변경 있음' : '편집 모드'}
+            </Typography>
+            <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.7, display: { xs: 'none', sm: 'block' } }} noWrap>
+              {formatTime(savedAt)}
+            </Typography>
+          </Box>
+        </Box>
+        <Button
+          size="small"
+          onClick={() => setConfirm('discard')}
+          disabled={!dirty}
+          sx={{ color: tokens.bg, '&.Mui-disabled': { color: 'rgba(247,245,240,0.35)' }, display: { xs: 'none', sm: 'inline-flex' } }}
+        >
+          변경 취소
+        </Button>
+        <Button
+          size="small"
+          variant="contained"
+          onClick={doSave}
+          disabled={!dirty}
+          sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(247,245,240,0.12)', color: 'rgba(247,245,240,0.4)' } }}
+        >
+          저장
+        </Button>
+        <IconButton aria-label="편집 메뉴 더 보기" onClick={(e) => setMenu(e.currentTarget)} sx={{ color: tokens.bg }}>
+          <MoreHorizRoundedIcon />
+        </IconButton>
+      </Box>
+
+      <Menu anchorEl={menu} open={!!menu} onClose={() => setMenu(null)} anchorOrigin={{ vertical: 'top', horizontal: 'right' }} transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
+        <MenuItem
+          sx={{ display: { sm: 'none' } }}
+          disabled={!dirty}
+          onClick={() => {
+            setMenu(null)
+            setConfirm('discard')
+          }}
+        >
+          변경 취소
+        </MenuItem>
+        <MenuItem onClick={doExport}>JSON 내보내기</MenuItem>
+        <MenuItem
+          onClick={() => {
+            setMenu(null)
+            fileRef.current?.click()
+          }}
+        >
+          JSON 가져오기
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setMenu(null)
+            setConfirm('reset')
+          }}
+        >
+          기본값으로 초기화
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            setMenu(null)
+            if (dirty) setConfirm('exit')
+            else exitEditMode()
+          }}
+        >
+          편집 종료
+        </MenuItem>
+      </Menu>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
+
+      <Dialog open={!!confirm} onClose={() => setConfirm(null)} maxWidth="xs">
+        {confirm && (
+          <>
+            <DialogTitle>{confirmText[confirm][0]}</DialogTitle>
+            <DialogContent>
+              <DialogContentText>{confirmText[confirm][1]}</DialogContentText>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 2 }}>
+              <Button color="inherit" onClick={() => setConfirm(null)}>
+                아니요
+              </Button>
+              <Button variant="contained" onClick={runConfirm}>
+                {confirmText[confirm][0]}
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
+      <Snackbar open={!!toast} autoHideDuration={3200} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} />
+    </>
+  )
+}
