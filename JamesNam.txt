@@ -47,4 +47,6 @@ ui 요소 구현하기 명령문 실행
 https://tuv.com/kr-ko/consumer-products-retail?wt_mc=SEA.Ads.Google.KR26_X00_CWAWA.KR26_X00_CWAWA4_GA.Search_Paid.&cpid=KR26_X00_CWAWA4_GA&utm_medium=Search_Paid&utm_source=google&utm_id=KR26_X00_CWAWA4_GA_P&utm_content=200106262766&utm_campaign=CWAWA&utm_term=product%20compliance_p&gad_source=1&gad_campaignid=24379151898&gbraid=0AAAAAD7a9hDdDs-5_fexiH0OZvNMkfbDK&gclid=Cj0KCQiAk_DXBhCoARIsAHE-omPHXveL9PKQc-3rOcFk8k6MNsPsyLrUqwr4RLSrunC6rbeYj5TYbMoaAoaREALw_wcB
 261123=============================
 
+sb_publishable_TWshNM5fjmZMllwmkavKzQ_huNl1gj8
 
+https://jamesnam3.github.io/web-building/mini_sns
