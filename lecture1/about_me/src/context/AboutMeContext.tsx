@@ -6,6 +6,7 @@ import type { AboutMeData } from '../data/types'
 import { validatePortfolio } from '../lib/portfolio'
 import { pruneProjectLinks } from '../lib/skills'
 import { cacheStored, coerceAboutMe, loadStored, parseAboutMeJson, saveStored } from '../lib/storage'
+import { DATA_VERSION } from '../data/aboutMeData'
 import { checkIsAdmin, ConflictError, fetchRemote, saveRemote, subscribeRemote, supabase } from '../lib/supabase'
 
 /**
@@ -37,6 +38,8 @@ interface AboutMeContextValue {
   authReady: boolean
   /** Supabase 에 아직 문서가 없다 → 변경이 없어도 첫 저장을 허용 */
   needsInitialSave: boolean
+  /** 서버 데이터가 예전 형식(버전)이라, 화면에만 새 형식이 적용된 상태 → 한 번 저장해야 서버에 반영 */
+  needsMigrationSave: boolean
   /** 첫 데이터가 준비됐는지 (서버 모드에서 캐시도 없이 불러오는 중이면 false → Skeleton) */
   hydrated: boolean
   /** 편집 중에 다른 곳에서 저장된 새 버전이 있음 */
@@ -82,6 +85,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
   /** 서버 문서의 updated_at (충돌 감지용). 문서가 없으면 null */
   const remoteVersion = useRef<string | null>(null)
   const [remoteMissing, setRemoteMissing] = useState(false)
+  const [remoteOutdated, setRemoteOutdated] = useState(false)
   const [remoteChanged, setRemoteChanged] = useState(false)
   const hadCache = useRef(!!initial)
 
@@ -103,6 +107,8 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       const doc = await fetchRemote()
       remoteVersion.current = doc?.updatedAt ?? null
       setRemoteMissing(!doc)
+      const rawVersion = (doc?.data as { version?: unknown } | null | undefined)?.version
+      setRemoteOutdated(!!doc && (typeof rawVersion !== 'number' || rawVersion < DATA_VERSION))
       if (doc) {
         const remote = coerceAboutMe(doc.data)
         if (!remote) throw new Error('서버 데이터 형식이 올바르지 않아요.')
@@ -192,6 +198,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
         const at = await saveRemote(next, remoteVersion.current)
         remoteVersion.current = at
         setRemoteMissing(false)
+        setRemoteOutdated(false)
         setRemoteChanged(false)
         setSaved(next)
         setDraft(next)
@@ -272,6 +279,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       isAdmin,
       authReady,
       needsInitialSave: backend === 'supabase' && sync === 'ready' && remoteMissing,
+      needsMigrationSave: backend === 'supabase' && sync === 'ready' && remoteOutdated,
       hydrated: backend === 'local' || hadCache.current || sync === 'ready' || sync === 'error',
       remoteChanged,
       update,
@@ -286,7 +294,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [editMode, draft, saved, dirty, savedAt, sync, syncError, session, isAdmin, authReady, remoteMissing, remoteChanged, update, save, discard, resetToDefaults, importJson, exportJson, enterEditMode, exitEditMode, reloadRemote, signIn, signOut],
+    [editMode, draft, saved, dirty, savedAt, sync, syncError, session, isAdmin, authReady, remoteMissing, remoteOutdated, remoteChanged, update, save, discard, resetToDefaults, importJson, exportJson, enterEditMode, exitEditMode, reloadRemote, signIn, signOut],
   )
 
   return <AboutMeContext.Provider value={value}>{children}</AboutMeContext.Provider>

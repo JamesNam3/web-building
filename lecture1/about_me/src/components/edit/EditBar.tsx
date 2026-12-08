@@ -27,8 +27,8 @@ function formatTime(iso: string | null) {
 
 /** 편집 모드 하단 고정 바 — 저장·되돌리기·JSON 내보내기/가져오기·편집 종료 */
 export default function EditBar() {
-  const { dirty, savedAt, save, discard, resetToDefaults, importJson, exportJson, exitEditMode, backend, signOut, needsInitialSave } = useAboutMe()
-  const canSave = dirty || needsInitialSave
+  const { dirty, savedAt, save, discard, resetToDefaults, importJson, exportJson, exitEditMode, backend, signOut, needsInitialSave, needsMigrationSave } = useAboutMe()
+  const canSave = dirty || needsInitialSave || needsMigrationSave
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
   /** 저장 실패 메시지 — 변경 내용은 그대로 두고 다시 시도할 수 있게 */
@@ -116,7 +116,7 @@ export default function EditBar() {
           />
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }} noWrap>
-              {dirty ? '저장하지 않은 변경 있음' : needsInitialSave ? '서버에 아직 저장된 내용이 없어요' : '편집 모드'}
+              {dirty ? '저장하지 않은 변경 있음' : needsInitialSave ? '서버에 아직 저장된 내용이 없어요' : needsMigrationSave ? '새 형식(헤드라인 등)을 서버에 저장해 주세요' : '편집 모드'}
             </Typography>
             <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.7, display: { xs: 'none', sm: 'block' } }} noWrap>
               {backend === 'supabase' ? 'Supabase · ' : '이 브라우저 · '}
@@ -146,7 +146,7 @@ export default function EditBar() {
           disabled={!canSave || saving}
           sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.4)' } }}
         >
-          {saving ? '저장 중…' : needsInitialSave && !dirty ? '서버에 처음 저장' : '저장'}
+          {saving ? '저장 중…' : needsInitialSave && !dirty ? '서버에 처음 저장' : needsMigrationSave && !dirty ? '새 형식으로 저장' : '저장'}
         </Button>
         <IconButton aria-label="편집 메뉴 더 보기" onClick={(e) => setMenu(e.currentTarget)} sx={{ color: tokens.bg }}>
           <MoreHorizRoundedIcon />
