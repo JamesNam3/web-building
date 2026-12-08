@@ -13,7 +13,7 @@ import SectionHeader from '../components/common/SectionHeader'
 import { OPEN_HOME_SETTINGS } from '../components/edit/HomeSettingsDialog'
 import CareerJourney from '../components/home/CareerJourney'
 import CompetencyGrid from '../components/home/CompetencyGrid'
-import HomeHero from '../components/home/HomeHero'
+import HomeHero, { HERO_TECH_IDS } from '../components/home/HomeHero'
 import HomePrinciples from '../components/home/HomePrinciples'
 import HomeProjects from '../components/home/HomeProjects'
 import HomeSkeleton from '../components/home/HomeSkeleton'
@@ -44,6 +44,7 @@ export default function HomePage() {
   const skillsOf = useCallback((id: string) => getSkillsByProject(id, data), [data])
   const byId = useMemo(() => new Map(data.sections.map((s) => [s.id, s])), [data.sections])
   const growth = (data.sections.find((s) => s.kind === 'growth' && s.showInHome) as GrowthSection | undefined) ?? null
+  const heroTech = useMemo(() => HERO_TECH_IDS.map((id) => data.skills.find((k) => k.id === id)).filter((k): k is NonNullable<typeof k> => !!k), [data.skills])
   const showResearch = home.settings.showResearch && (data.basicInfo.researchAreas.length > 0 || home.researchInterests.length > 0)
 
   if (!hydrated) return <HomeSkeleton />
@@ -106,7 +107,7 @@ export default function HomePage() {
       )}
 
       <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 6, md: 12 } }}>
-        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} />
+        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} />
         {home.metrics.length > 0 && (
           <Box sx={{ mt: { xs: 6, md: 9 } }}>
             <Reveal delay={0.1}>
@@ -147,14 +148,16 @@ export default function HomePage() {
           <Box
             key={s.id}
             component="section"
+            id={`home-${s.kind}`}
+            tabIndex={-1}
             aria-label={s.title}
             data-theme="dark"
-            sx={{ mt: { xs: 10, md: 16 }, bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px', md: '56px' }, py: { xs: 8, md: 14 } }}
+            sx={{ mt: { xs: 10, md: 16 }, outline: 'none', bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px', md: '56px' }, py: { xs: 8, md: 14 } }}
           >
             {body}
           </Box>
         ) : (
-          <Box key={s.id} component="section" aria-label={s.title} sx={{ mt: { xs: 10, md: 16 } }}>
+          <Box key={s.id} component="section" id={`home-${s.kind}`} tabIndex={-1} aria-label={s.title} sx={{ mt: { xs: 10, md: 16 }, outline: 'none' }}>
             {body}
           </Box>
         )

@@ -7,7 +7,7 @@ import type { AboutMeData, SkillsSectionData } from './types'
  * 본인이 제공한 학력·경력·연구·개발 정보만 담았다. 확인되지 않은 성과 수치, 사용자 수,
  * 매출, 상용화 실적은 넣지 않는다. 이메일 도메인은 정해지면 편집 모드에서 입력한다.
  */
-export const DATA_VERSION = 3
+export const DATA_VERSION = 4
 
 /** 핵심 기술 및 전문 역량 섹션 (버전 1 데이터에는 없어서 storage 에서 끼워 넣는다) */
 export const skillsSection: SkillsSectionData = {
@@ -27,7 +27,7 @@ export const aboutMeData: AboutMeData = {
   basicInfo: {
     name: '남성휘',
     englishName: 'James Nam',
-    tagline: '경영을 이해하고, 인공지능을 연구하며, 기술로 현장의 변화를 설계합니다.',
+    tagline: '컨설턴트의 눈으로 문제를 찾고, 개발자의 손으로 AI를 만듭니다.',
     roles: ['AX/DX Consultant', 'AI Researcher', 'AI Solution Developer', 'Educator'],
     education: ['무역학 학사', '경영학 석사(MBA)', '부경대학교 경제학 박사'],
     major: 'Applied Economics, Artificial Intelligence & Time Series Forecasting',

@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined'
@@ -8,8 +7,12 @@ import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined'
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded'
 import { motion, useReducedMotion } from 'motion/react'
 import { memo } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
-import type { BasicInfo } from '../../data/types'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded'
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
+import { isHttpUrl, isValidEmail } from '../../lib/image'
+import SkillIcon from '../skills/SkillIcon'
+import type { BasicInfo, Metric, Skill } from '../../data/types'
 import { tokens } from '../../theme'
 import ContactActions from '../about/ContactActions'
 import { initialsOf } from '../about/ProfileHero'
@@ -119,49 +122,116 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
   )
 })
 
-/** Home 첫 화면 — 가운데 정렬 대형 메시지 + 전문 분야 + 검은 프로필 패널 */
-export default memo(function HomeHero({ info, showProfile }: { info: BasicInfo; showProfile: boolean }) {
+/** 첫 화면 기술 줄에 보일 스킬 (실제 프로젝트에 쓰는 기술 — skills 데이터에 있을 때만 표시) */
+export const HERO_TECH_IDS = ['python', 'pytorch', 'large-language-models', 'react', 'nextjs', 'supabase']
+
+interface HeroProps {
+  info: BasicInfo
+  showProfile: boolean
+  /** Home 에 노출된 성과 지표 — 연차(Years) 지표만 첫 화면 근거 줄에 쓴다 */
+  metrics: Metric[]
+  tech: Skill[]
+  /** Home 에 프로젝트 섹션이 있으면 그 위치로 스크롤, 없으면 About Me 프로젝트로 */
+  projectsOnHome: boolean
+}
+
+/** Home 첫 화면 — 이름·직함 + 대형 메시지 + 핵심 근거 + 행동 버튼 + 기술 줄, 그 아래 검은 프로필 패널 */
+export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome }: HeroProps) {
+  const navigate = useNavigate()
+  const degree = topDegree(info.education)
+  const eyebrow = [info.name, info.roles[0], degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : ''].filter(Boolean).join(' · ')
+  const proof = [
+    ...metrics.filter((m) => /year/i.test(m.caption ?? '')).slice(0, 2).map((m) => ({ key: m.id, strong: m.value.trim().endsWith('+') ? `${m.value.trim().slice(0, -1)}년 이상` : `${m.value}년`, text: m.label })),
+    ...(info.qualifications[0] ? [{ key: 'q', strong: info.qualifications[0].replace(/\(.*\)$/, ''), text: '' }] : []),
+  ]
+  const email = info.email.trim()
+  const goProjects = () => {
+    if (!projectsOnHome) return navigate('/about?section=projects')
+    const el = document.getElementById('home-projects')
+    el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    el?.focus({ preventScroll: true })
+  }
   return (
     <Box>
       <Box sx={{ textAlign: 'center', maxWidth: 1040, mx: 'auto' }}>
         <Reveal>
-          <Typography component="p" sx={{ fontSize: { xs: 12.5, md: 14 }, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: tokens.muted, display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-            <Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: tokens.accent, display: 'inline-block' }} />
-            {info.headline}
+          <Typography component="p" sx={{ fontSize: { xs: 13.5, md: 15 }, fontWeight: 600, letterSpacing: '-0.01em', color: tokens.ink2, display: 'inline-flex', alignItems: 'center', gap: 1 }}>
+            <Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: tokens.accent, display: 'inline-block', flexShrink: 0 }} />
+            {eyebrow}
           </Typography>
         </Reveal>
         <Typography
           id="home-title"
           component="h1"
-          sx={{ fontSize: { xs: 36, sm: 52, md: 72 }, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: { xs: 1.18, md: 1.1 }, mt: { xs: 2.5, md: 3 }, textWrap: 'balance' }}
+          sx={{ fontSize: { xs: 34, sm: 50, md: 68 }, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: { xs: 1.2, md: 1.12 }, mt: { xs: 2, md: 2.5 }, textWrap: 'balance' }}
         >
           <RiseText text={info.tagline} delay={0.05} />
         </Typography>
         <Reveal delay={0.35}>
-          <Typography sx={{ fontSize: { xs: 16.5, md: 19 }, color: tokens.ink2, mt: { xs: 2.5, md: 3.5 }, maxWidth: 720, mx: 'auto', lineHeight: 1.75 }}>{info.intro}</Typography>
+          <Typography sx={{ fontSize: { xs: 16.5, md: 19 }, color: tokens.ink2, mt: { xs: 2.5, md: 3 }, maxWidth: 720, mx: 'auto', lineHeight: 1.75 }}>{info.intro}</Typography>
         </Reveal>
-        <Reveal delay={0.42}>
-          <Box component="ul" aria-label="전문 분야" sx={{ listStyle: 'none', m: 0, p: 0, mt: 3.5, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
-            {info.specialties.map((s) => (
-              <li key={s}>
-                <Chip label={s} sx={{ bgcolor: tokens.surfaceSunken, fontWeight: 500, fontSize: 13.5, height: 34, px: 0.5 }} />
-              </li>
-            ))}
-          </Box>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 4.5 }}>
+        {proof.length > 0 && (
+          <Reveal delay={0.4}>
+            <Box component="ul" aria-label="핵심 경력" sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: { xs: 2, md: 3.5 }, rowGap: 1 }}>
+              {proof.map((p, i) => (
+                <Box component="li" key={p.key} sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: { xs: 15, md: 16.5 }, color: tokens.ink2, '&::before': i > 0 ? { content: '"·"', color: tokens.lineStrong, mr: 2.5, display: { xs: 'none', sm: 'inline' } } : undefined }}>
+                  <Box component="strong" sx={{ fontWeight: 700, color: tokens.ink }}>{p.strong}</Box>
+                  {p.text}
+                </Box>
+              ))}
+            </Box>
+          </Reveal>
+        )}
+        <Reveal delay={0.46}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 4 }}>
             <Magnetic>
-              <Button component={RouterLink} to="/about" variant="contained" size="large" endIcon={<ArrowForwardRoundedIcon />}>
-                About Me
+              <Button onClick={goProjects} variant="contained" size="large" endIcon={<ArrowDownwardRoundedIcon />}>
+                프로젝트 보기
               </Button>
             </Magnetic>
-            <Magnetic>
-              <Button component={RouterLink} to="/about?section=projects" variant="outlined" size="large">
-                연구·개발 활동
-              </Button>
-            </Magnetic>
+            {isValidEmail(email) ? (
+              <Magnetic>
+                <Button href={`mailto:${email}`} variant="outlined" size="large" startIcon={<MailOutlineRoundedIcon />}>
+                  연락하기
+                </Button>
+              </Magnetic>
+            ) : (
+              isHttpUrl(info.linkedin) && (
+                <Magnetic>
+                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="outlined" size="large">
+                    연락하기 (LinkedIn)
+                  </Button>
+                </Magnetic>
+              )
+            )}
           </Box>
+          <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.muted, '&:hover': { color: tokens.ink, bgcolor: 'transparent' } }}>
+            About Me 자세히 보기
+          </Button>
+          {tech.length > 0 && (
+            <Box sx={{ mt: { xs: 3.5, md: 4.5 } }}>
+              <Typography component="p" sx={{ fontSize: 12.5, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.muted }}>
+                주로 쓰는 기술
+              </Typography>
+              <Box component="ul" aria-label="주로 쓰는 기술" sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
+                {tech.map((t) => (
+                  <li key={t.id}>
+                    <Box
+                      component={RouterLink}
+                      to={`/about?section=skills&skill=${encodeURIComponent(t.id)}`}
+                      aria-label={`${t.name} 상세 보기`}
+                      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 40, pl: 0.5, pr: 1.75, borderRadius: 999, border: `1px solid ${tokens.line}`, color: tokens.ink, textDecoration: 'none', fontSize: 14, fontWeight: 500, transition: 'border-color .2s, background-color .2s', '&:hover': { borderColor: tokens.ink, bgcolor: tokens.surfaceSunken } }}
+                    >
+                      <SkillIcon icon={t.icon} name={t.name} color={tokens.ink} size={30} />
+                      {t.name}
+                    </Box>
+                  </li>
+                ))}
+              </Box>
+            </Box>
+          )}
           {!showProfile && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
               <ContactActions info={info} />
             </Box>
           )}

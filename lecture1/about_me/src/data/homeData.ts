@@ -80,6 +80,9 @@ export const defaultHomeSettings: HomeSettings = {
   skillSortBy: 'featured',
 }
 
+/** v3 기본 한 줄 소개. 사용자가 고치지 않았으면 v4 문구로 바꾼다 */
+export const V3_TAGLINE = '경영을 이해하고, 인공지능을 연구하며, 기술로 현장의 변화를 설계합니다.'
+
 /** v2 이하에서 쓰던 기본 문구. 사용자가 고치지 않았을 때만 v3 문구로 바꾼다 */
 export const LEGACY_DEFAULTS = {
   tagline: '경영을 이해하고, 기술을 연구하며, 현장의 변화를 설계합니다.',

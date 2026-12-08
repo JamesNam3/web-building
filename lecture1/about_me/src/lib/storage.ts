@@ -1,5 +1,5 @@
 import { aboutMeData, DATA_VERSION, skillsSection } from '../data/aboutMeData'
-import { LEGACY_DEFAULTS } from '../data/homeData'
+import { LEGACY_DEFAULTS, V3_TAGLINE } from '../data/homeData'
 import type { AboutMeData, BasicInfo, Section } from '../data/types'
 
 /**
@@ -72,6 +72,8 @@ export function normalize(data: AboutMeData): AboutMeData {
   }
   let basicInfo: BasicInfo = { ...aboutMeData.basicInfo, ...data.basicInfo }
   if (version < 3) ({ basicInfo, sections } = migrateV3(basicInfo, sections))
+  // v4: 첫 화면 헤드라인 교체 — 예전 기본 문구 그대로일 때만
+  if (version < 4 && basicInfo.tagline === V3_TAGLINE) basicInfo = { ...basicInfo, tagline: aboutMeData.basicInfo.tagline }
   basicInfo = { ...basicInfo, metrics: (basicInfo.metrics ?? []).map((m) => ({ showInHome: true, ...m })) }
 
   const legacyLimit = data.skillSettings?.homeLimit
