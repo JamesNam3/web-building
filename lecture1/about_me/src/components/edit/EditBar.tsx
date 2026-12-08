@@ -25,18 +25,23 @@ function formatTime(iso: string | null) {
 
 /** 편집 모드 하단 고정 바 — 저장·되돌리기·JSON 내보내기/가져오기·편집 종료 */
 export default function EditBar() {
-  const { dirty, savedAt, save, discard, resetToDefaults, importJson, exportJson, exitEditMode } = useAboutMe()
+  const { dirty, savedAt, save, discard, resetToDefaults, importJson, exportJson, exitEditMode, backend, signOut, needsInitialSave } = useAboutMe()
+  const canSave = dirty || needsInitialSave
+  const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
   const [confirm, setConfirm] = useState<Confirm>(null)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const doSave = () => {
+  const doSave = async () => {
+    setSaving(true)
     try {
-      save()
-      setToast('저장했어요. 이 브라우저에서 Home과 About Me에 반영돼요.')
+      await save()
+      setToast(backend === 'supabase' ? '저장했어요. 모든 방문자의 Home과 About Me에 반영돼요.' : '저장했어요. 이 브라우저에서 Home과 About Me에 반영돼요.')
     } catch (e) {
       setToast(e instanceof Error ? e.message : '저장하지 못했어요.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -102,13 +107,14 @@ export default function EditBar() {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, flex: 1 }}>
           <Box
             aria-hidden
-            sx={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, bgcolor: dirty ? tokens.accent : tokens.sage }}
+            sx={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, bgcolor: canSave ? tokens.accent : tokens.sage }}
           />
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }} noWrap>
-              {dirty ? '저장하지 않은 변경 있음' : '편집 모드'}
+              {dirty ? '저장하지 않은 변경 있음' : needsInitialSave ? '서버에 아직 저장된 내용이 없어요' : '편집 모드'}
             </Typography>
             <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.7, display: { xs: 'none', sm: 'block' } }} noWrap>
+              {backend === 'supabase' ? 'Supabase · ' : '이 브라우저 · '}
               {formatTime(savedAt)}
             </Typography>
           </Box>
@@ -125,10 +131,10 @@ export default function EditBar() {
           size="small"
           variant="contained"
           onClick={doSave}
-          disabled={!dirty}
+          disabled={!canSave || saving}
           sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(247,245,240,0.12)', color: 'rgba(247,245,240,0.4)' } }}
         >
-          저장
+          {saving ? '저장 중…' : needsInitialSave && !dirty ? '서버에 처음 저장' : '저장'}
         </Button>
         <IconButton aria-label="편집 메뉴 더 보기" onClick={(e) => setMenu(e.currentTarget)} sx={{ color: tokens.bg }}>
           <MoreHorizRoundedIcon />
@@ -172,6 +178,17 @@ export default function EditBar() {
         >
           편집 종료
         </MenuItem>
+        {backend === 'supabase' && (
+          <MenuItem
+            onClick={() => {
+              setMenu(null)
+              if (dirty) setConfirm('exit')
+              else void signOut()
+            }}
+          >
+            로그아웃
+          </MenuItem>
+        )}
       </Menu>
       <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
 
@@ -193,7 +210,7 @@ export default function EditBar() {
           </>
         )}
       </Dialog>
-      <Snackbar open={!!toast} autoHideDuration={3200} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} />
+      <Snackbar open={!!toast} autoHideDuration={5000} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} />
     </>
   )
 }

@@ -21,13 +21,14 @@ import GrowthSteps from '../components/sections/GrowthSteps'
 import PrinciplesList from '../components/sections/PrinciplesList'
 import { ProjectDialog, ProjectGrid } from '../components/sections/Projects'
 import { allProjects } from '../components/sections/SectionBody'
+import HomeSkills from '../components/skills/HomeSkills'
 import { useAboutMe } from '../context/AboutMeContext'
 import { getHomeSections } from '../data/aboutMeData'
-import type { Section } from '../data/types'
+import type { AboutMeData, Section } from '../data/types'
 import { tokens } from '../theme'
 
 /** 홈에서는 각 섹션의 요약만 보여 주고, 자세한 내용은 About Me 로 보낸다 */
-function Preview({ section, onOpenProject }: { section: Section; onOpenProject: (id: string) => void }) {
+function Preview({ section, data, onOpenProject }: { section: Section; data: AboutMeData; onOpenProject: (id: string) => void }) {
   switch (section.kind) {
     case 'story':
       return (
@@ -67,6 +68,15 @@ function Preview({ section, onOpenProject }: { section: Section; onOpenProject: 
       return <PrinciplesList items={section.items} compact />
     case 'projects':
       return <ProjectGrid items={section.items} onOpen={onOpenProject} />
+    case 'skills':
+      return (
+        <>
+          <Paragraphs text={section.content} limit={1} />
+          <Box sx={{ mt: 3.5 }}>
+            <HomeSkills data={data} onOpenProject={onOpenProject} />
+          </Box>
+        </>
+      )
     case 'growth':
       return (
         <>
@@ -154,7 +164,7 @@ export default function HomePage() {
             />
           </Reveal>
           <Reveal delay={0.05}>
-            <Preview section={s} onOpenProject={setProjectId} />
+            <Preview section={s} data={data} onOpenProject={setProjectId} />
           </Reveal>
         </Container>
       ))}

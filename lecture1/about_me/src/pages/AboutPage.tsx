@@ -92,7 +92,8 @@ export default function AboutPage() {
   const sections = data.sections
   const desktop = useMediaQuery('(min-width:900px)')
   const [params, setParams] = useSearchParams()
-  const requested = params.get('section')
+  // ?skill=<id> 만 있어도 스킬 섹션을 연다
+  const requested = params.get('section') ?? (params.get('skill') ? (sections.find((s) => s.kind === 'skills')?.id ?? null) : null)
   const [active, setActive] = useState<string>(() => (requested && sections.some((s) => s.id === requested) ? requested : (sections[0]?.id ?? '')))
   const [expanded, setExpanded] = useState<string | false>(requested ?? false)
   const [projectId, setProjectId] = useState<string | null>(null)

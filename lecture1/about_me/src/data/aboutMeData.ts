@@ -1,11 +1,23 @@
-import type { AboutMeData, Section } from './types'
+import { skillCategories, skillSettings, skillsData } from './skillsData'
+import type { AboutMeData, Section, SkillsSectionData } from './types'
 
 /**
  * 초기 데이터 (편집 전 기본값).
  * 본인이 제공한 학력·경력·연구·개발 정보만 담았다. 확인되지 않은 성과 수치, 사용자 수,
  * 매출, 상용화 실적은 넣지 않는다. 이메일 도메인은 정해지면 편집 모드에서 입력한다.
  */
-export const DATA_VERSION = 1
+export const DATA_VERSION = 2
+
+/** 핵심 기술 및 전문 역량 섹션 (버전 1 데이터에는 없어서 storage 에서 끼워 넣는다) */
+export const skillsSection: SkillsSectionData = {
+  id: 'skills',
+  kind: 'skills',
+  title: '핵심 기술 및 전문 역량',
+  heading: 'Skills & Expertise',
+  showInHome: true,
+  content:
+    '경영과 경제를 이해하고, 데이터를 분석하며, 인공지능을 연구하고, 소프트웨어로 해결책을 구현합니다. 각 기술은 실제 연구·컨설팅·개발 활동과 연결해서 보여 드립니다.',
+}
 
 export const aboutMeData: AboutMeData = {
   version: DATA_VERSION,
@@ -281,6 +293,7 @@ export const aboutMeData: AboutMeData = {
         },
       ],
     },
+    skillsSection,
     {
       id: 'principles',
       kind: 'principles',
@@ -466,6 +479,10 @@ export const aboutMeData: AboutMeData = {
       ],
     },
   ],
+
+  skillCategories,
+  skills: skillsData,
+  skillSettings,
 }
 
 /** 홈 화면 노출 대상(showInHome: true)인 섹션만 순서대로 반환한다. */

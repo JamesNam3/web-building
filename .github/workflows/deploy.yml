@@ -61,6 +61,10 @@ jobs:
 
       - name: Build about_me
         working-directory: lecture1/about_me
+        env:
+          # 공개용(publishable) 키 — 쓰기는 Supabase RLS(about_me_admins 등록 관리자만)로 보호됩니다.
+          VITE_SUPABASE_URL: https://wbxdwvsicayceagyoprv.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_KcuwYPUq4ChcAI5EZ4Y7nA_zAbQFvMW
         run: |
           npm ci
           npm run build

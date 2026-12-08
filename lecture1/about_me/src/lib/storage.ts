@@ -1,4 +1,4 @@
-import { aboutMeData, DATA_VERSION } from '../data/aboutMeData'
+import { aboutMeData, DATA_VERSION, skillsSection } from '../data/aboutMeData'
 import type { AboutMeData } from '../data/types'
 
 /**
@@ -26,14 +26,28 @@ function isAboutMeData(value: unknown): value is AboutMeData {
 }
 
 /** 버전이 다르거나 일부 필드가 빠진 데이터는 기본값으로 채운다. */
-function normalize(data: AboutMeData): AboutMeData {
+export function normalize(data: AboutMeData): AboutMeData {
+  let sections = data.sections
+  // 버전 1 데이터에는 스킬 섹션이 없다 → '핵심 전문 역량' 다음에 넣는다
+  if ((data.version ?? 1) < 2 && !sections.some((s) => s.kind === 'skills')) {
+    const at = sections.findIndex((s) => s.id === 'expertise')
+    sections = [...sections.slice(0, at + 1), skillsSection, ...sections.slice(at + 1)]
+  }
   return {
     ...aboutMeData,
     ...data,
     version: DATA_VERSION,
+    sections,
     basicInfo: { ...aboutMeData.basicInfo, ...data.basicInfo },
     domains: Array.isArray(data.domains) && data.domains.length ? data.domains : aboutMeData.domains,
     domainLinks: Array.isArray(data.domainLinks) ? data.domainLinks : aboutMeData.domainLinks,
+    skillCategories: Array.isArray(data.skillCategories) ? data.skillCategories : aboutMeData.skillCategories,
+    skills: Array.isArray(data.skills) ? data.skills : aboutMeData.skills,
+    skillSettings: {
+      ...aboutMeData.skillSettings,
+      ...data.skillSettings,
+      network: data.skillSettings?.network?.nodes?.length ? data.skillSettings.network : aboutMeData.skillSettings.network,
+    },
   }
 }
 
@@ -69,3 +83,17 @@ export function saveStored(data: AboutMeData): StoredPayload {
   return payload
 }
 
+
+/** 서버(Supabase)에서 받은 JSON 을 검증·보정한다. 형식이 아니면 null */
+export function coerceAboutMe(value: unknown): AboutMeData | null {
+  return isAboutMeData(value) ? normalize(value) : null
+}
+
+/** 서버에서 받은 최신본을 이 브라우저에도 캐시 (다음 방문 때 바로 보이도록) */
+export function cacheStored(data: AboutMeData, savedAt: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ savedAt, data }))
+  } catch {
+    // 캐시 실패는 무시 (원본은 서버에 있음)
+  }
+}
