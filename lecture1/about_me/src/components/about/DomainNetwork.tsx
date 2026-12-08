@@ -133,7 +133,7 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
               <text x={x} y={y + 2} textAnchor="middle" fontSize={hub ? 17 : 15} fontWeight={700} fontFamily={tokens.sans} fill={selected ? tokens.bg : tokens.ink}>
                 {d.ko.length > 5 ? d.ko.replace(' 개발', '') : d.ko}
               </text>
-              <text x={x} y={y + 19} textAnchor="middle" fontSize={10.5} fontFamily={tokens.mono} fill={selected ? 'rgba(247,245,240,0.75)' : tokens.muted}>
+              <text x={x} y={y + 19} textAnchor="middle" fontSize={10.5} fontFamily={tokens.mono} fill={selected ? 'rgba(255,255,255,0.75)' : tokens.muted}>
                 {d.label}
               </text>
             </g>

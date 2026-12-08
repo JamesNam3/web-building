@@ -133,7 +133,7 @@ export default function SkillDialog({ skill, data, onClose, onOpenProject, onOpe
                       p: 1.5,
                       borderRadius: 2,
                       border: `1px solid ${tokens.line}`,
-                      '&:hover': { borderColor: tokens.lineStrong, bgcolor: 'rgba(27,36,51,0.025)' },
+                      '&:hover': { borderColor: tokens.lineStrong, bgcolor: 'rgba(0,0,0,0.025)' },
                     }}
                   >
                     <LinkStatusDot status={st} />

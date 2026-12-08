@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import EditBar from './components/edit/EditBar'
 import NavBar from './components/layout/NavBar'
+import CustomCursor from './components/fx/CustomCursor'
 import { useAboutMe } from './context/AboutMeContext'
 import Alert from '@mui/material/Alert'
 import AboutPage from './pages/AboutPage'
@@ -22,6 +23,8 @@ function ScrollToTop() {
 
 export default function App() {
   const { data, editMode, sync, syncError, reloadRemote, remoteChanged } = useAboutMe()
+  const { pathname } = useLocation()
+  const onHome = pathname === '/'
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <ScrollToTop />
@@ -44,7 +47,11 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Box>
-      <Box component="footer" sx={{ borderTop: `1px solid ${tokens.line}`, mt: 10 }}>
+      <Box
+        component="footer"
+        data-theme={onHome ? 'dark' : undefined}
+        sx={onHome ? { bgcolor: tokens.dark, color: 'rgba(255,255,255,0.6)', borderTop: '1px solid rgba(255,255,255,0.12)', '& .MuiTypography-root': { color: 'inherit' } } : { borderTop: `1px solid ${tokens.line}`, mt: 10 }}
+      >
         <Container maxWidth="lg" sx={{ py: 4, display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
           <Typography className="mono" sx={{ fontSize: 12.5, color: tokens.muted }}>
             © {new Date().getFullYear()} {data.basicInfo.englishName} · {data.basicInfo.name}
@@ -55,6 +62,7 @@ export default function App() {
         </Container>
       </Box>
       {editMode && <EditBar />}
+      <CustomCursor />
     </Box>
   )
 }

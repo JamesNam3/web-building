@@ -1,8 +1,8 @@
 :root {
-  --bg: #f7f5f0;
-  --ink: #1b2433;
-  --muted: #5f6876;
-  --line: rgba(27, 36, 51, 0.12);
+  --bg: #ffffff;
+  --ink: #0b0b0c;
+  --muted: #5e6066;
+  --line: rgba(0, 0, 0, 0.1);
   --accent: #ff6b35;
   --sage: #6fa58f;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -12,7 +12,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 88px;
+  scroll-padding-top: 96px;
 }
 
 body {
@@ -53,5 +53,14 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* 커스텀 커서를 쓰는 동안(마우스 기기) 기본 커서는 그대로 두되 텍스트 선택 색만 맞춘다 */
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor a,
+  html.has-cursor button,
+  html.has-cursor [role='button'] {
+    cursor: pointer;
   }
 }

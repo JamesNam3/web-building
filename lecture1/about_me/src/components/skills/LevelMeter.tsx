@@ -54,7 +54,7 @@ export default function LevelMeter({ level, display, color = tokens.sage, compac
           height: 3,
           borderRadius: 2,
           overflow: 'hidden',
-          bgcolor: evaluated ? 'rgba(27,36,51,0.08)' : 'transparent',
+          bgcolor: evaluated ? 'rgba(0,0,0,0.08)' : 'transparent',
           backgroundImage: evaluated ? 'none' : `repeating-linear-gradient(90deg, ${tokens.lineStrong} 0 4px, transparent 4px 8px)`,
         }}
       >

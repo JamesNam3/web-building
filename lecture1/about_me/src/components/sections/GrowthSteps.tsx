@@ -27,13 +27,13 @@ export default function GrowthSteps({ items }: { items: GrowthItem[] }) {
                 <Typography className="mono" sx={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: last ? 0.8 : 1, color: last ? tokens.bg : tokens.muted }}>
                   {String(i + 1).padStart(2, '0')} · {it.stage}
                 </Typography>
-                <Box aria-hidden sx={{ flex: 1, height: '1px', bgcolor: last ? 'rgba(247,245,240,0.25)' : tokens.line }} />
+                <Box aria-hidden sx={{ flex: 1, height: '1px', bgcolor: last ? 'rgba(255,255,255,0.25)' : tokens.line }} />
                 <Box aria-hidden sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: last ? tokens.accent : tokens.sage }} />
               </Box>
               <Typography component="h4" sx={{ fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', mt: 2 }}>
                 {it.title}
               </Typography>
-              <Typography sx={{ fontSize: 15, mt: 0.75, color: last ? 'rgba(247,245,240,0.85)' : tokens.ink2 }}>{it.description}</Typography>
+              <Typography sx={{ fontSize: 15, mt: 0.75, color: last ? 'rgba(255,255,255,0.85)' : tokens.ink2 }}>{it.description}</Typography>
             </Box>
           </Reveal>
         )

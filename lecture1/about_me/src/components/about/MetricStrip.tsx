@@ -33,7 +33,7 @@ export default function MetricStrip({ metrics, dense = false }: { metrics: Metri
               borderLeft: { xs: i % 2 ? `1px solid ${tokens.line}` : 'none', md: i ? `1px solid ${tokens.line}` : 'none' },
               borderTop: { xs: i >= 2 ? `1px solid ${tokens.line}` : 'none', md: 'none' },
               transition: 'background-color .2s',
-              '&:hover, &:focus-visible': { bgcolor: 'rgba(27,36,51,0.035)' },
+              '&:hover, &:focus-visible': { bgcolor: 'rgba(0,0,0,0.035)' },
               '&:hover .metric-info, &:focus-visible .metric-info': { color: tokens.ink },
             }}
           >

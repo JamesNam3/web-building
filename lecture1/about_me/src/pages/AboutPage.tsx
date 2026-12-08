@@ -183,7 +183,7 @@ export default function AboutPage() {
       <Box ref={sectionsRef} sx={{ mt: { xs: 10, md: 14 }, scrollMarginTop: 64 }}>
         {desktop ? (
           <>
-            <Box sx={{ position: 'sticky', top: 64, zIndex: 10, bgcolor: 'rgba(247,245,240,0.92)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${tokens.line}` }}>
+            <Box sx={{ position: 'sticky', top: 64, zIndex: 10, bgcolor: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)', borderBottom: `1px solid ${tokens.line}` }}>
               <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center' }}>
                 <Tabs
                   value={current?.id ?? false}

@@ -22,7 +22,7 @@ export const LUCIDE_ICONS: Record<string, LucideIcon> = {
 }
 
 /** Simple Icons 공식 로고 — 잉크색 단색으로 받아 절제된 톤을 유지 */
-const simpleIconUrl = (slug: string) => `https://cdn.simpleicons.org/${encodeURIComponent(slug)}/1B2433`
+const simpleIconUrl = (slug: string) => `https://cdn.simpleicons.org/${encodeURIComponent(slug)}/0B0B0C`
 
 export function resolveIcon(icon: string): { kind: 'lucide'; Icon: LucideIcon } | { kind: 'img'; src: string } | null {
   const v = icon.trim()

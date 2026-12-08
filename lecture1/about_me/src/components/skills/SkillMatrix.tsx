@@ -79,7 +79,7 @@ export default function SkillMatrix({ skills, projects, categories, onOpenSkill,
             {rows.map((s) => {
               const cat = categoryOf(s, categories)
               return (
-                <Box component="tr" key={s.id} sx={{ '&:hover td, &:hover th': { bgcolor: 'rgba(27,36,51,0.025)' } }}>
+                <Box component="tr" key={s.id} sx={{ '&:hover td, &:hover th': { bgcolor: 'rgba(0,0,0,0.025)' } }}>
                   <Box component="th" scope="row" sx={{ position: 'sticky', left: 0, zIndex: 1, bgcolor: tokens.surface, textAlign: 'left', p: 0, borderBottom: `1px solid ${tokens.line}` }}>
                     <ButtonBase onClick={() => onOpenSkill(s.id)} sx={{ width: '100%', justifyContent: 'flex-start', gap: 1, px: 1.5, py: 1.1, fontSize: 14, fontWeight: 600 }}>
                       <Box component="span" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: cat.color, flexShrink: 0 }} />

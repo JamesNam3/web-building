@@ -218,7 +218,7 @@ export default function SkillNetwork(props: Props) {
         >
           <defs>
             <pattern id="net-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="rgba(27,36,51,0.08)" />
+              <circle cx="1" cy="1" r="1" fill="rgba(0,0,0,0.08)" />
             </pattern>
           </defs>
           <rect width={W} height={H} fill="url(#net-grid)" />
@@ -250,7 +250,7 @@ export default function SkillNetwork(props: Props) {
               <text x={CX} y={CY - 4} textAnchor="middle" fill={tokens.bg} fontSize={15} fontWeight={700} fontFamily={tokens.sans}>
                 AX/DX
               </text>
-              <text x={CX} y={CY + 15} textAnchor="middle" fill="rgba(247,245,240,0.75)" fontSize={11.5} fontFamily={tokens.mono}>
+              <text x={CX} y={CY + 15} textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize={11.5} fontFamily={tokens.mono}>
                 {network.center.replace(/^AX\/DX\s*/, '') || 'Consultant'}
               </text>
             </g>
@@ -279,7 +279,7 @@ export default function SkillNetwork(props: Props) {
                   <text x={x} y={y - 2} textAnchor="middle" fontSize={14.5} fontWeight={700} fontFamily={tokens.sans} fill={sel ? tokens.bg : tokens.ink}>
                     {n.ko}
                   </text>
-                  <text x={x} y={y + 16} textAnchor="middle" fontSize={11} fontFamily={tokens.mono} fill={sel ? 'rgba(247,245,240,0.7)' : tokens.muted}>
+                  <text x={x} y={y + 16} textAnchor="middle" fontSize={11} fontFamily={tokens.mono} fill={sel ? 'rgba(255,255,255,0.7)' : tokens.muted}>
                     {count} skills
                   </text>
                 </g>

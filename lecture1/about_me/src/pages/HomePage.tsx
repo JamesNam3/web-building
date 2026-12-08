@@ -27,6 +27,7 @@ import type { GrowthSection, Section } from '../data/types'
 import { getSkillsByProject } from '../lib/skills'
 import { tokens } from '../theme'
 import Typography from '@mui/material/Typography'
+import RiseText from '../components/fx/RiseText'
 
 /**
  * Home — About Me 데이터에서 관리자가 고른 핵심만 자동으로 보여 준다.
@@ -53,14 +54,14 @@ export default function HomePage() {
       case 'story':
         return (
           <>
-            <Typography sx={{ fontSize: { xs: 17.5, md: 19 }, color: tokens.ink, fontWeight: 500, lineHeight: 1.8, maxWidth: 820, mb: 4.5 }}>{view.summary}</Typography>
+            <Typography sx={{ fontSize: { xs: 18, md: 24 }, color: tokens.ink, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.6, maxWidth: 880, ml: { md: '272px' }, mb: { xs: 5, md: 7 } }}>{view.summary}</Typography>
             <CareerJourney items={s.items} projects={allProjects} onOpenProject={setProjectId} />
           </>
         )
       case 'skills':
         return (
           <>
-            {view.summary && <Typography sx={{ fontSize: 16.5, color: tokens.ink2, maxWidth: 760, mb: 3.5 }}>{view.summary}</Typography>}
+            {view.summary && <Typography sx={{ fontSize: { xs: 18, md: 24 }, letterSpacing: '-0.02em', lineHeight: 1.6, maxWidth: 880, ml: { md: '272px' }, mb: { xs: 5, md: 7 } }}>{view.summary}</Typography>}
             <CompetencyGrid competencies={home.competencies} skills={home.skills} categories={data.skillCategories} />
           </>
         )
@@ -104,7 +105,7 @@ export default function HomePage() {
         </Container>
       )}
 
-      <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 5, md: 10 } }}>
+      <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 6, md: 12 } }}>
         <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} />
         {home.metrics.length > 0 && (
           <Box sx={{ mt: { xs: 6, md: 9 } }}>
@@ -119,17 +120,19 @@ export default function HomePage() {
         const s = byId.get(v.id)
         if (!s) return null
         const showMore = s.kind !== 'growth'
+        const dark = s.kind === 'projects'
         n += 1
-        return (
-          <Container key={s.id} maxWidth="lg" component="section" aria-label={s.title} sx={{ mt: { xs: 10, md: 14 } }}>
+        const body = (
+          <Container maxWidth="lg">
             <Reveal>
               <SectionHeader
+                split
                 index={n}
                 eyebrow={s.heading}
                 title={s.kind === 'growth' && showResearch ? `연구 관심 분야와 ${s.title}` : s.title}
                 action={
                   showMore ? (
-                    <Button component={RouterLink} to={`/about?section=${encodeURIComponent(s.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ color: tokens.ink }}>
+                    <Button component={RouterLink} to={`/about?section=${encodeURIComponent(s.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ color: 'inherit', px: 0, fontSize: 16, fontWeight: 500 }}>
                       더 알아보기
                     </Button>
                   ) : undefined
@@ -139,39 +142,54 @@ export default function HomePage() {
             <Reveal delay={0.04}>{render(s)}</Reveal>
           </Container>
         )
+        // 프로젝트는 Cuberto 처럼 화면 너비 전체를 쓰는 검은 띠 (모서리를 크게 둥글린 면)
+        return dark ? (
+          <Box
+            key={s.id}
+            component="section"
+            aria-label={s.title}
+            data-theme="dark"
+            sx={{ mt: { xs: 10, md: 16 }, bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px', md: '56px' }, py: { xs: 8, md: 14 } }}
+          >
+            {body}
+          </Box>
+        ) : (
+          <Box key={s.id} component="section" aria-label={s.title} sx={{ mt: { xs: 10, md: 16 } }}>
+            {body}
+          </Box>
+        )
       })}
 
       {researchAlone && (
         <Container maxWidth="lg" component="section" aria-label="연구 관심 분야" sx={{ mt: { xs: 10, md: 14 } }}>
-          <SectionHeader index={n + 1} eyebrow="Research" title="연구 분야와 관심 분야" />
+          <SectionHeader split index={n + 1} eyebrow="Research" title="연구 분야와 관심 분야" />
           <ResearchGrowth current={data.basicInfo.researchAreas} interests={home.researchInterests} growth={null} />
         </Container>
       )}
 
-      <Container maxWidth="lg" sx={{ mt: { xs: 12, md: 16 } }}>
-        <Reveal>
-          <Box sx={{ bgcolor: tokens.ink, color: tokens.bg, borderRadius: 4, p: { xs: 4, md: 7 }, display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', md: 'minmax(0,1fr) auto' }, alignItems: 'end' }}>
-            <Box>
-              <Typography className="mono" sx={{ fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.7 }}>
-                Let’s Talk
-              </Typography>
-              <Typography component="h2" sx={{ fontSize: { xs: 26, md: 36 }, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.3, mt: 1.5, maxWidth: 640 }}>
-                기업의 문제를 AI로 풀 방법이 궁금하다면 이야기 나눠요.
-              </Typography>
-            </Box>
-            <Box
-              sx={{
-                '& .MuiButton-outlined, & .MuiButton-text': { color: tokens.bg, borderColor: 'rgba(247,245,240,0.4)' },
-                '& .MuiIconButton-root': { color: tokens.bg },
-                '& > div > div': { borderColor: 'rgba(247,245,240,0.4) !important' },
-                '& .MuiButton-contained': { bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' } },
-              }}
-            >
-              <ContactActions info={data.basicInfo} />
-            </Box>
+      <Box component="section" aria-labelledby="cta-title" data-theme="dark" sx={{ mt: { xs: 12, md: 18 }, bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px 28px 0 0', md: '56px 56px 0 0' }, pt: { xs: 9, md: 16 }, pb: { xs: 8, md: 12 } }}>
+        <Container maxWidth="lg">
+          <Typography component="p" sx={{ fontSize: 13, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.6 }}>
+            Let’s talk
+          </Typography>
+          <Typography id="cta-title" component="h2" sx={{ fontSize: { xs: 38, sm: 56, md: 88 }, fontWeight: 600, letterSpacing: '-0.055em', lineHeight: 1.05, mt: 2.5, maxWidth: 1000, textWrap: 'balance' }}>
+            <RiseText text="기업의 문제를 AI로 풀 방법, 함께 이야기해요." />
+          </Typography>
+          <Box
+            sx={{
+              mt: { xs: 5, md: 7 },
+              pt: { xs: 4, md: 5 },
+              borderTop: '1px solid rgba(255,255,255,0.16)',
+              '& .MuiButton-root': { color: '#fff', fontSize: { md: 17 } },
+              '& .MuiIconButton-root': { color: '#fff', borderColor: 'rgba(255,255,255,0.2) !important' },
+              '& > div > div': { borderColor: 'rgba(255,255,255,0.32) !important' },
+              '& .MuiButton-outlined': { borderColor: 'rgba(255,255,255,0.32)' },
+            }}
+          >
+            <ContactActions info={data.basicInfo} />
           </Box>
-        </Reveal>
-      </Container>
+        </Container>
+      </Box>
 
       <ProjectDialog project={project} domains={data.domains} onClose={() => setProjectId(null)} />
       {viewerProject && <ImageViewer images={viewerProject.images} index={viewer?.index ?? null} onClose={() => setViewer(null)} onIndex={(i) => setViewer((v) => (v ? { ...v, index: i } : v))} />}

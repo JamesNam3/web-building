@@ -3,14 +3,14 @@ import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
-import { AnimatePresence, motion } from 'motion/react'
+import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { memo, useState, type PointerEvent } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import type { Skill, SkillCategory } from '../../data/types'
 import type { CompetencyView } from '../../lib/portfolio'
 import { categoryOf, levelTier } from '../../lib/skills'
 import { tokens } from '../../theme'
-import Reveal from '../common/Reveal'
 import SkillIcon from '../skills/SkillIcon'
 
 const skillHref = (id: string) => `/about?section=skills&skill=${encodeURIComponent(id)}`
@@ -35,7 +35,8 @@ function SkillTile({ skill, category }: { skill: Skill; category: SkillCategory 
         justifyContent: 'flex-start',
         gap: 1.5,
         p: 1.5,
-        borderRadius: 2,
+        borderRadius: 999,
+        pr: 2.5,
         border: `1px solid ${tokens.line}`,
         bgcolor: tokens.surface,
         textAlign: 'left',
@@ -65,93 +66,119 @@ interface Props {
   categories: SkillCategory[]
 }
 
-/** 핵심 역량 그룹 8개 + 대표 스킬. 그룹을 누르면 실제 세부 기술이 펼쳐진다 (종합 점수 없음) */
+/**
+ * 핵심 역량 그룹 8개 — Cuberto 서비스 목록처럼 세로로 쌓인 큰 행.
+ * 펼친 행은 검은 카드(설명 + 실제 세부 기술), 접힌 행은 연회색 띠. 종합 점수는 두지 않는다.
+ */
 export default memo(function CompetencyGrid({ competencies, skills, categories }: Props) {
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(competencies[0]?.id ?? null)
   const navigate = useNavigate()
-  const opened = competencies.find((c) => c.id === open) ?? null
-  const colorOf = (c: CompetencyView) => categories.find((x) => x.id === (c.categoryIds[0] ?? c.skills[0]?.category))?.color ?? tokens.ink
+  const reduce = useReducedMotion()
 
   return (
     <Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1, sm: 1.5 } }}>
+      <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: { xs: 1, md: 1.25 } }}>
         {competencies.map((c, i) => {
           const on = open === c.id
-          const color = colorOf(c)
+          const panelId = `competency-${c.id}`
           return (
-            <Reveal key={c.id} delay={Math.min(i * 0.03, 0.2)}>
+            <Box
+              component="li"
+              key={c.id}
+              data-theme={on ? 'dark' : undefined}
+              onPointerMove={onSpot}
+              sx={{
+                position: 'relative',
+                overflow: 'hidden',
+                borderRadius: { xs: 4, md: 5 },
+                bgcolor: on ? tokens.dark : tokens.surfaceSunken,
+                color: on ? '#fff' : tokens.ink,
+                transition: 'background-color .45s cubic-bezier(.22,1,.36,1), color .3s',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  inset: 0,
+                  background: on
+                    ? 'radial-gradient(120% 140% at 100% 100%, rgba(98,92,160,0.55), rgba(40,38,80,0.25) 40%, transparent 65%)'
+                    : `radial-gradient(320px circle at var(--x, -999px) var(--y, -999px), rgba(0,0,0,0.05), transparent 70%)`,
+                  pointerEvents: 'none',
+                },
+              }}
+            >
               <ButtonBase
-                onPointerMove={onSpot}
                 onClick={() => setOpen(on ? null : c.id)}
                 aria-expanded={on}
-                aria-controls="competency-detail"
+                aria-controls={panelId}
                 sx={{
                   position: 'relative',
-                  overflow: 'hidden',
                   width: '100%',
-                  height: '100%',
-                  minHeight: { xs: 150, sm: 172 },
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  justifyContent: 'flex-start',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
                   textAlign: 'left',
-                  p: { xs: 1.5, sm: 2.25 },
-                  borderRadius: 3,
-                  bgcolor: on ? tokens.ink : tokens.surface,
-                  color: on ? tokens.bg : tokens.ink,
-                  border: `1px solid ${on ? tokens.ink : tokens.line}`,
-                  transition: 'border-color .2s, transform .25s, background-color .25s',
-                  '&::before': {
-                    content: '""',
-                    position: 'absolute',
-                    inset: 0,
-                    background: `radial-gradient(260px circle at var(--x, -999px) var(--y, -999px), ${on ? 'rgba(255,255,255,0.08)' : 'rgba(255,107,53,0.08)'}, transparent 70%)`,
-                    pointerEvents: 'none',
-                  },
-                  '&:hover': { borderColor: on ? tokens.ink : tokens.lineStrong, transform: 'translateY(-2px)' },
-                  '&.Mui-focusVisible': { outline: `2px solid ${tokens.accent}`, outlineOffset: 2 },
+                  px: { xs: 2.5, md: 6 },
+                  py: { xs: 2.75, md: on ? 4.5 : 4 },
+                  transition: 'padding .35s',
+                  '&.Mui-focusVisible': { outline: `2px solid ${tokens.accent}`, outlineOffset: -4, borderRadius: 'inherit' },
                 }}
               >
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                  <SkillIcon icon={c.icon} name={c.title} color={on ? tokens.accent : color} size={40} />
-                  <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.7 }}>
-                    {String(i + 1).padStart(2, '0')}
-                  </Typography>
-                </Box>
-                <Typography component="h3" sx={{ fontSize: { xs: 14.5, sm: 16.5 }, fontWeight: 700, overflowWrap: 'anywhere', letterSpacing: '-0.015em', lineHeight: 1.3, mt: 1.75 }}>
+                <Typography component="h3" sx={{ fontSize: { xs: 22, sm: 28, md: 38 }, fontWeight: 500, letterSpacing: '-0.035em', lineHeight: 1.15, overflowWrap: 'anywhere' }}>
                   {c.title}
                 </Typography>
-                <Typography sx={{ fontSize: { xs: 12.5, sm: 13.5 }, mt: 0.6, color: on ? 'rgba(247,245,240,0.82)' : tokens.ink2, lineHeight: 1.6 }}>{c.description}</Typography>
-                <Typography className="mono" sx={{ fontSize: 11.5, mt: 'auto', pt: 1.5, opacity: 0.75 }}>
-                  세부 기술 {c.skills.length}개 {on ? '▴' : '▾'}
+                <Typography className="mono" sx={{ fontSize: { xs: 16, md: 22 }, opacity: 0.45, flexShrink: 0 }}>
+                  {String(i + 1).padStart(2, '0')}
                 </Typography>
               </ButtonBase>
-            </Reveal>
+              <AnimatePresence initial={false}>
+                {on && (
+                  <motion.div
+                    id={panelId}
+                    key="panel"
+                    initial={reduce ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ overflow: 'hidden', position: 'relative' }}
+                  >
+                    <Box sx={{ px: { xs: 2.5, md: 6 }, pb: { xs: 3, md: 5 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.1fr) minmax(0, 1fr)' }, gap: { xs: 2.5, md: 6 } }}>
+                      <Box>
+                        <Typography sx={{ fontSize: { xs: 16, md: 19 }, lineHeight: 1.65, opacity: 0.92, maxWidth: 560 }}>{c.description}</Typography>
+                        <ButtonBase
+                          onClick={() => navigate(`/about?section=skills`)}
+                          sx={{ mt: 3, gap: 1.5, fontSize: 17, fontWeight: 500, color: '#fff', borderRadius: 999, '&:hover .arrow': { transform: 'rotate(45deg)' } }}
+                        >
+                          세부 기술 {c.skills.length}개 보기
+                          <Box className="arrow" aria-hidden sx={{ width: 36, height: 36, borderRadius: '50%', bgcolor: '#fff', color: tokens.ink, display: 'grid', placeItems: 'center', transition: 'transform .3s' }}>
+                            <NorthEastRoundedIcon sx={{ fontSize: 18 }} />
+                          </Box>
+                        </ButtonBase>
+                      </Box>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignContent: 'flex-start' }}>
+                        {c.skills.slice(0, 14).map((s) => (
+                          <Box
+                            key={s.id}
+                            component={RouterLink}
+                            to={skillHref(s.id)}
+                            sx={{ fontSize: 14, fontWeight: 500, px: 1.75, py: 0.75, borderRadius: 999, color: '#fff', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.26)', transition: 'background-color .2s, color .2s', '&:hover': { bgcolor: '#fff', color: tokens.ink } }}
+                          >
+                            {s.name}
+                          </Box>
+                        ))}
+                        {c.skills.length > 14 && (
+                          <Typography className="mono" sx={{ fontSize: 13, opacity: 0.6, alignSelf: 'center', ml: 0.5 }}>
+                            +{c.skills.length - 14}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </Box>
           )
         })}
       </Box>
-
-      <AnimatePresence initial={false}>
-        {opened && (
-          <motion.div id="competency-detail" key={opened.id} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25 }} style={{ overflow: 'hidden' }}>
-            <Box sx={{ mt: 1.5, p: { xs: 2, md: 2.5 }, borderRadius: 3, border: `1px solid ${tokens.line}`, bgcolor: tokens.bg }}>
-              <Typography sx={{ fontSize: 13, fontWeight: 700, color: tokens.muted }}>{opened.title} · 세부 기술 (숙련도와 적용 사례는 About Me 에서)</Typography>
-              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.25 }}>
-                {opened.skills.slice(0, 14).map((s) => (
-                  <Button key={s.id} size="small" variant="outlined" onClick={() => navigate(skillHref(s.id))} sx={{ borderColor: tokens.line, color: tokens.ink, fontWeight: 600 }}>
-                    {s.name}
-                  </Button>
-                ))}
-                {opened.skills.length > 14 && (
-                  <Typography className="mono" sx={{ fontSize: 12.5, color: tokens.muted, alignSelf: 'center' }}>
-                    +{opened.skills.length - 14}
-                  </Typography>
-                )}
-              </Box>
-            </Box>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {skills.length > 0 && (
         <Box sx={{ mt: { xs: 5, md: 6 } }}>

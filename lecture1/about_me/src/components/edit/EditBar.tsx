@@ -106,7 +106,7 @@ export default function EditBar() {
           borderRadius: 3,
           bgcolor: tokens.ink,
           color: tokens.bg,
-          boxShadow: '0 12px 32px rgba(27,36,51,0.28)',
+          boxShadow: '0 12px 32px rgba(0,0,0,0.28)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, flex: 1 }}>
@@ -135,7 +135,7 @@ export default function EditBar() {
           size="small"
           onClick={() => setConfirm('discard')}
           disabled={!dirty}
-          sx={{ color: tokens.bg, '&.Mui-disabled': { color: 'rgba(247,245,240,0.35)' }, display: { xs: 'none', sm: 'inline-flex' } }}
+          sx={{ color: tokens.bg, '&.Mui-disabled': { color: 'rgba(255,255,255,0.35)' }, display: { xs: 'none', sm: 'inline-flex' } }}
         >
           변경 취소
         </Button>
@@ -144,7 +144,7 @@ export default function EditBar() {
           variant="contained"
           onClick={doSave}
           disabled={!canSave || saving}
-          sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(247,245,240,0.12)', color: 'rgba(247,245,240,0.4)' } }}
+          sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.4)' } }}
         >
           {saving ? '저장 중…' : needsInitialSave && !dirty ? '서버에 처음 저장' : '저장'}
         </Button>

@@ -31,17 +31,17 @@ export default function ContactActions({ info, size = 'medium' }: { info: BasicI
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
       {hasEmail ? (
-        <Box sx={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${tokens.lineStrong}`, borderRadius: 2 }}>
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${tokens.lineStrong}`, borderRadius: 999 }}>
           <Button
             href={`mailto:${email}`}
             size={size}
             startIcon={<MailOutlineRoundedIcon />}
-            sx={{ color: tokens.ink, fontFamily: tokens.mono, fontWeight: 500, fontSize: 14, borderRadius: '8px 0 0 8px' }}
+            sx={{ color: tokens.ink, fontFamily: tokens.mono, fontWeight: 500, fontSize: 14, borderRadius: '999px 0 0 999px', pl: 2 }}
           >
             {email}
           </Button>
           <Tooltip title="주소 복사">
-            <IconButton aria-label="이메일 주소 복사" onClick={copy} size="small" sx={{ borderLeft: `1px solid ${tokens.line}`, borderRadius: '0 8px 8px 0', px: 1.25, alignSelf: 'stretch' }}>
+            <IconButton aria-label="이메일 주소 복사" onClick={copy} size="small" sx={{ borderLeft: `1px solid ${tokens.line}`, borderRadius: '0 999px 999px 0', pl: 1.25, pr: 1.75, alignSelf: 'stretch' }}>
               <ContentCopyRoundedIcon sx={{ fontSize: 17 }} />
             </IconButton>
           </Tooltip>
