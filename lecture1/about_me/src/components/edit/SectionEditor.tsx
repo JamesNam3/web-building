@@ -23,8 +23,10 @@ import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useAboutMe } from '../../context/AboutMeContext'
 import { PROJECT_STATUSES, type LinkItem, type ProjectImage, type Section, type SectionKind } from '../../data/types'
-import { fileToDataUrl, isHttpUrl } from '../../lib/image'
+import { isHttpUrl } from '../../lib/image'
+import { uploadImageFile } from '../../lib/upload'
 import { tokens } from '../../theme'
+import { createContentSummary } from '../../lib/portfolio'
 import { cleanLines, LinesField, newId } from './fields'
 
 type Item = Record<string, unknown> & { id: string }
@@ -57,13 +59,13 @@ function template(kind: SectionKind): Item | null {
   const id = newId('i')
   switch (kind) {
     case 'story':
-      return { id, label: '', title: '', description: '', tags: [], domain: 'business' }
+      return { id, label: '', title: '', description: '', tags: [], domain: 'business', projectIds: [] }
     case 'expertise':
       return { id, title: '', summary: '', skills: [], projectIds: [], domain: 'ai' }
     case 'principles':
       return { id, title: '', english: '', meaning: '', example: '' }
     case 'projects':
-      return { id, title: '', subtitle: '', status: '연구 중', summary: '', purpose: '', features: [], techStack: [], links: [], images: [], domains: [] }
+      return { id, title: '', subtitle: '', status: '연구 중', summary: '', purpose: '', features: [], techStack: [], links: [], images: [], domains: [], isPublished: true, showInHome: true, featured: false }
     case 'growth':
       return { id, stage: '', title: '', description: '' }
     default:
@@ -114,8 +116,14 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
     setError('')
     try {
       const added: ProjectImage[] = []
-      for (const f of files) added.push({ id: newId('img'), src: await fileToDataUrl(f, 1280, 0.8), caption: '' })
+      const warnings = new Set<string>()
+      for (const f of files) {
+        const r = await uploadImageFile(f, 'projects', 1600)
+        if (r.warning) warnings.add(r.warning)
+        added.push({ id: newId('img'), src: r.src, caption: '' })
+      }
       onChange([...value, ...added])
+      if (warnings.size) setError([...warnings].join(' '))
     } catch (err) {
       setError(err instanceof Error ? err.message : '이미지를 처리하지 못했어요.')
     } finally {
@@ -133,7 +141,7 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
   return (
     <Box sx={{ display: 'grid', gap: 1.25 }}>
       <Typography variant="caption" sx={{ color: tokens.muted }}>
-        {LABELS.images} — 파일은 긴 변 1280px로 줄여 브라우저에 저장돼요. 많으면 URL을 쓰는 편이 안전해요.
+        {LABELS.images} — 첫 장이 Home 카드 표지가 돼요. 파일은 Supabase Storage 에 올라가고(브라우저 모드에선 이 브라우저에 저장), 캡션은 뷰어 설명으로 나와요.
       </Typography>
       {value.map((img, i) => (
         <Box key={img.id} sx={{ display: 'grid', gridTemplateColumns: '72px 1fr auto', gap: 1.25, alignItems: 'center' }}>
@@ -195,7 +203,15 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
   const field = (it: Item, key: string) => {
     const value = it[key]
     const label = LABELS[key] ?? key
-    if (key === 'id') return null
+    if (key === 'id' || key === 'displayOrder') return null
+    if (key === 'isPublished' || key === 'showInHome' || key === 'featured')
+      return (
+        <FormControlLabel
+          key={key}
+          control={<Switch checked={value !== false && (key !== 'featured' || !!value)} onChange={(e) => setItem(it.id, key, e.target.checked)} />}
+          label={key === 'isPublished' ? '공개 (끄면 방문자에게 숨김)' : key === 'showInHome' ? 'Home 대표 프로젝트 후보' : '대표 프로젝트 (Home 우선)'}
+        />
+      )
     if (key === 'status')
       return (
         <TextField key={key} select size="small" label={label} value={value} onChange={(e) => setItem(it.id, key, e.target.value)}>
@@ -288,6 +304,16 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
         <FormControlLabel
           control={<Switch checked={form.showInHome} onChange={(e) => setForm({ ...form, showInHome: e.target.checked })} />}
           label="홈 화면에도 보여 주기"
+        />
+        <TextField
+          label="Home 요약 (2~3줄)"
+          multiline
+          minRows={2}
+          value={form.summary ?? ''}
+          onChange={(e) => setForm({ ...form, summary: e.target.value })}
+          placeholder={createContentSummary(form.content) || '비워 두면 본문에서 자동 요약'}
+          helperText="비워 두면 본문에서 문장 단위로 자동 요약해 Home 에 보여 줘요"
+          slotProps={{ inputLabel: { shrink: true } }}
         />
 
         {addTemplate && (

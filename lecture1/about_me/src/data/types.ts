@@ -11,6 +11,8 @@ export interface Metric {
   note: string
   /** 수치 아래 작은 보조 문구. 예: 게재 실적이 아님을 명시 */
   caption?: string
+  /** Home 성과 지표에 표시할지 (기본 true) */
+  showInHome?: boolean
 }
 
 export interface LinkItem {
@@ -37,6 +39,12 @@ export interface BasicInfo {
   emailUser: string
   linkedin: string
   metrics: Metric[]
+  /** Home 첫 화면 영문 헤드라인 (예: From Business to Artificial Intelligence) */
+  headline: string
+  /** Home 첫 화면 소개 문단 */
+  intro: string
+  /** Home 첫 화면 전문 분야 */
+  specialties: string[]
 }
 
 export interface TimelineItem {
@@ -46,6 +54,8 @@ export interface TimelineItem {
   description: string
   tags: string[]
   domain: DomainId
+  /** 이 단계와 이어진 연구·개발 활동 (projects 섹션 item id) */
+  projectIds?: string[]
 }
 
 export interface ExpertiseItem {
@@ -87,6 +97,14 @@ export interface ProjectItem {
   links: LinkItem[]
   images: ProjectImage[]
   domains: DomainId[]
+  /** false 면 방문자에게 숨긴다 (관리자 편집 화면에서만 보임). 기본 true */
+  isPublished?: boolean
+  /** Home 대표 프로젝트 후보. 기본 true */
+  showInHome?: boolean
+  /** Home 에서 먼저 보여 줄 대표 프로젝트 */
+  featured?: boolean
+  /** Home 표시 순서 (작을수록 먼저) */
+  displayOrder?: number
 }
 
 export interface GrowthItem {
@@ -104,6 +122,10 @@ interface SectionBase {
   /** 본문. 빈 줄(\n\n)로 문단 구분 */
   content: string
   showInHome: boolean
+  /** Home 에 보여 줄 2~3줄 요약. 비어 있으면 본문에서 자동 요약 */
+  summary?: string
+  /** Home 표시 순서 (작을수록 먼저). About Me 탭 순서와는 별개 */
+  displayOrder?: number
 }
 
 export interface StorySection extends SectionBase {
@@ -216,11 +238,34 @@ export interface SkillNetworkNode {
 }
 
 export interface SkillSettings {
-  /** 홈 화면에 보여 줄 대표 스킬 수 */
-  homeLimit: number
+  /** @deprecated v3 부터 homeSettings.maxSkills 를 쓴다 (예전 데이터 호환용) */
+  homeLimit?: number
   /** 숙련도 표시 방식 */
   levelDisplay: 'percent' | 'level' | 'both'
   network: { center: string; nodes: SkillNetworkNode[]; links: [string, string][] }
+}
+
+/** Home 핵심 역량 그룹 — 실제 스킬 카테고리·스킬과 연결. 종합 점수는 만들지 않는다 */
+export interface Competency {
+  id: string
+  title: string
+  description: string
+  /** SkillIcon 키 (lucide:<이름> | si:<slug> | URL) */
+  icon: string
+  categoryIds: string[]
+  skillIds: string[]
+}
+
+export type HomeSkillSort = 'featured' | 'custom' | 'level' | 'balanced'
+
+/** Home 화면 구성. 섹션별 노출·순서·제목·요약은 각 섹션(showInHome, displayOrder, title, summary)에 둔다 */
+export interface HomeSettings {
+  showProfile: boolean
+  showMetrics: boolean
+  showResearch: boolean
+  maxSkills: number
+  maxProjects: number
+  skillSortBy: HomeSkillSort
 }
 
 export interface AboutMeData {
@@ -232,4 +277,6 @@ export interface AboutMeData {
   skillCategories: SkillCategory[]
   skills: Skill[]
   skillSettings: SkillSettings
+  competencies: Competency[]
+  homeSettings: HomeSettings
 }

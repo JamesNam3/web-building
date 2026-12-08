@@ -131,8 +131,8 @@ function SkillsTab({ onEditSkill, onDeleteSkill }: Pick<Props, 'onEditSkill' | '
 
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
-      <Alert severity={homeCount > draft.skillSettings.homeLimit ? 'warning' : 'info'} sx={{ py: 0.25 }}>
-        홈 표시 {homeCount}개 중 위에서부터 {draft.skillSettings.homeLimit}개가 홈에 나와요. 순서는 손잡이(⋮⋮)를 끌거나 화살표로 바꿔요.
+      <Alert severity={homeCount > draft.homeSettings.maxSkills ? 'warning' : 'info'} sx={{ py: 0.25 }}>
+        홈 표시 {homeCount}개 중 {draft.homeSettings.maxSkills}개가 홈에 나와요 (정렬: Home 구성 설정). 순서는 손잡이(⋮⋮)를 끌거나 화살표로 바꿔요.
       </Alert>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         <TextField size="small" label="기술 검색" value={q} onChange={(e) => setQ(e.target.value)} sx={{ flex: 1, minWidth: 160 }} />
@@ -218,10 +218,10 @@ function SettingsTab() {
       <TextField
         type="number"
         label="홈 화면 대표 스킬 개수"
-        value={st.homeLimit}
-        onChange={(e) => set({ homeLimit: Math.min(24, Math.max(1, Number(e.target.value) || 1)) })}
+        value={draft.homeSettings.maxSkills}
+        onChange={(e) => update((d) => ({ ...d, homeSettings: { ...d.homeSettings, maxSkills: Math.min(24, Math.max(1, Number(e.target.value) || 1)) } }))}
         slotProps={{ htmlInput: { min: 1, max: 24 } }}
-        helperText="홈 표시가 켜진 스킬 중 순서대로 이 개수만큼 보여요 (1~24)"
+        helperText="홈 표시가 켜진 스킬 중 이 개수만큼 보여요 (1~24). 정렬 방식은 Home 구성에서 바꿔요."
       />
       <Box>
         <Typography sx={{ fontWeight: 700, fontSize: 14, mb: 0.5 }}>숙련도 표시 방식</Typography>

@@ -62,7 +62,7 @@ export default function SkillForm({ skillId, onClose }: { skillId: string | null
 
   if (!form) return null
   const set = <K extends keyof Skill>(k: K, v: Skill[K]) => setForm((f) => (f ? { ...f, [k]: v } : f))
-  const projects = projectsOf(draft)
+  const projects = projectsOf(draft, true)
   const otherSkills = draft.skills.filter((s) => s.id !== form.id && s.status !== 'interest')
   const evaluated = form.level !== null
 

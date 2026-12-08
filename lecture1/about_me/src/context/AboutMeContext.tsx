@@ -3,9 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { aboutMeData } from '../data/aboutMeData'
 import type { AboutMeData } from '../data/types'
+import { validatePortfolio } from '../lib/portfolio'
 import { pruneProjectLinks } from '../lib/skills'
 import { cacheStored, coerceAboutMe, loadStored, parseAboutMeJson, saveStored } from '../lib/storage'
-import { checkIsAdmin, ConflictError, fetchRemote, saveRemote, supabase } from '../lib/supabase'
+import { checkIsAdmin, ConflictError, fetchRemote, saveRemote, subscribeRemote, supabase } from '../lib/supabase'
 
 /**
  * About Me 와 Home 이 함께 쓰는 단일 데이터 저장소.
@@ -36,6 +37,10 @@ interface AboutMeContextValue {
   authReady: boolean
   /** Supabase 에 아직 문서가 없다 → 변경이 없어도 첫 저장을 허용 */
   needsInitialSave: boolean
+  /** 첫 데이터가 준비됐는지 (서버 모드에서 캐시도 없이 불러오는 중이면 false → Skeleton) */
+  hydrated: boolean
+  /** 편집 중에 다른 곳에서 저장된 새 버전이 있음 */
+  remoteChanged: boolean
   update: (recipe: (draft: AboutMeData) => AboutMeData) => void
   /** 실패하면 Error 를 던진다 */
   save: () => Promise<void>
@@ -77,6 +82,8 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
   /** 서버 문서의 updated_at (충돌 감지용). 문서가 없으면 null */
   const remoteVersion = useRef<string | null>(null)
   const [remoteMissing, setRemoteMissing] = useState(false)
+  const [remoteChanged, setRemoteChanged] = useState(false)
+  const hadCache = useRef(!!initial)
 
   const editMode = backend === 'supabase' ? isAdmin && editFlag : editFlag
 
@@ -104,6 +111,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
         if (!dirtyRef.current) setDraft(remote)
         setSavedAt(doc.updatedAt)
         cacheStored(remote, doc.updatedAt)
+        if (!dirtyRef.current) setRemoteChanged(false)
       }
       setSyncError('')
       setSync('ready')
@@ -115,6 +123,29 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void reloadRemote()
+  }, [reloadRemote])
+
+  // ── 다른 기기·탭에서 저장한 공개 데이터 자동 반영 ──
+  // Realtime(002 SQL 적용 시) + 탭으로 돌아올 때 1분에 한 번 다시 확인 (Realtime 이 꺼져 있어도 동작)
+  useEffect(() => {
+    if (backend !== 'supabase') return
+    const onRemote = (updatedAt: string) => {
+      if (updatedAt === remoteVersion.current) return // 내가 방금 저장한 것
+      if (dirtyRef.current) setRemoteChanged(true) // 편집 중인 내용은 덮지 않고 알림만
+      else void reloadRemote()
+    }
+    const unsubscribe = subscribeRemote(onRemote)
+    let last = Date.now()
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 60_000) return
+      last = Date.now()
+      if (!dirtyRef.current) void reloadRemote()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [reloadRemote])
 
   // ── 로그인 상태와 관리자 여부 ──
@@ -153,11 +184,15 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
 
   const save = useCallback(async () => {
     const next = pruneProjectLinks(draft)
+    // 입력값 검증 → 실패하면 저장하지 않고 draft 는 그대로 둔다
+    const problems = validatePortfolio(next)
+    if (problems.length) throw new Error(`저장 전에 확인해 주세요: ${problems.join(' ')}`)
     if (backend === 'supabase') {
       try {
         const at = await saveRemote(next, remoteVersion.current)
         remoteVersion.current = at
         setRemoteMissing(false)
+        setRemoteChanged(false)
         setSaved(next)
         setDraft(next)
         setSavedAt(at)
@@ -237,6 +272,8 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       isAdmin,
       authReady,
       needsInitialSave: backend === 'supabase' && sync === 'ready' && remoteMissing,
+      hydrated: backend === 'local' || hadCache.current || sync === 'ready' || sync === 'error',
+      remoteChanged,
       update,
       save,
       discard,
@@ -249,7 +286,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
     }),
-    [editMode, draft, saved, dirty, savedAt, sync, syncError, session, isAdmin, authReady, remoteMissing, update, save, discard, resetToDefaults, importJson, exportJson, enterEditMode, exitEditMode, reloadRemote, signIn, signOut],
+    [editMode, draft, saved, dirty, savedAt, sync, syncError, session, isAdmin, authReady, remoteMissing, remoteChanged, update, save, discard, resetToDefaults, importJson, exportJson, enterEditMode, exitEditMode, reloadRemote, signIn, signOut],
   )
 
   return <AboutMeContext.Provider value={value}>{children}</AboutMeContext.Provider>

@@ -21,7 +21,7 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  const { data, editMode, sync, syncError, reloadRemote } = useAboutMe()
+  const { data, editMode, sync, syncError, reloadRemote, remoteChanged } = useAboutMe()
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <ScrollToTop />
@@ -29,6 +29,11 @@ export default function App() {
       {editMode && sync === 'error' && (
         <Alert severity="error" action={<Box component="button" type="button" onClick={() => void reloadRemote()} sx={{ border: 0, bgcolor: 'transparent', font: 'inherit', fontWeight: 700, cursor: 'pointer' }}>다시 시도</Box>}>
           {syncError} 지금 보이는 내용은 이 브라우저에 남아 있던 사본이에요.
+        </Alert>
+      )}
+      {editMode && remoteChanged && (
+        <Alert severity="warning">
+          다른 기기나 탭에서 새로 저장된 내용이 있어요. 지금 저장하면 충돌로 막히니, 편집 내용을 JSON 으로 내보낸 뒤 새로고침해 최신 내용에서 다시 반영해 주세요.
         </Alert>
       )}
       <Box component="main" id="main" tabIndex={-1} sx={{ flex: 1, outline: 'none' }}>

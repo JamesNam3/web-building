@@ -5,7 +5,7 @@ import { ThemeProvider } from '@mui/material/styles'
 import CssBaseline from '@mui/material/CssBaseline'
 import { MotionConfig } from 'motion/react'
 import theme from './theme'
-import { AboutMeProvider } from './context/AboutMeContext'
+import { PortfolioProvider } from './context/PortfolioContext'
 import App from './App'
 import './index.css'
 
@@ -17,9 +17,9 @@ createRoot(document.getElementById('root')!).render(
       <CssBaseline />
       <MotionConfig reducedMotion="user">
         <HashRouter>
-          <AboutMeProvider>
+          <PortfolioProvider>
             <App />
-          </AboutMeProvider>
+          </PortfolioProvider>
         </HashRouter>
       </MotionConfig>
     </ThemeProvider>

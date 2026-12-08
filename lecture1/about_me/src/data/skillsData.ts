@@ -188,7 +188,6 @@ export const skillsData: Skill[] = all.map((s) => {
 })
 
 export const skillSettings: SkillSettings = {
-  homeLimit: 9,
   levelDisplay: 'both',
   network: {
     center: 'AX/DX Consultant',

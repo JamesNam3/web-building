@@ -18,11 +18,12 @@ import { isHttpUrl, isValidEmail } from '../../lib/image'
 import { tokens } from '../../theme'
 import { cleanLines, LinesField, newId } from './fields'
 
-type ListKey = 'roles' | 'education' | 'researchAreas' | 'qualifications' | 'affiliations'
+type ListKey = 'roles' | 'education' | 'researchAreas' | 'qualifications' | 'affiliations' | 'specialties'
 const LISTS: { key: ListKey; label: string }[] = [
   { key: 'roles', label: '직무 (첫 줄이 대표 직무)' },
   { key: 'education', label: '학력' },
-  { key: 'researchAreas', label: '연구 분야' },
+  { key: 'researchAreas', label: '현재 주요 연구 분야 (Home 연구 섹션)' },
+  { key: 'specialties', label: 'Home 전문 분야' },
   { key: 'qualifications', label: '전문 자격' },
   { key: 'affiliations', label: '소속·활동' },
 ]
@@ -68,6 +69,9 @@ export default function BasicInfoEditor({ open, onClose }: { open: boolean; onCl
       researchAreas: cleanLines(form.researchAreas),
       qualifications: cleanLines(form.qualifications),
       affiliations: cleanLines(form.affiliations),
+      specialties: cleanLines(form.specialties),
+      headline: form.headline.trim(),
+      intro: form.intro.trim(),
       metrics: form.metrics.filter((m) => m.label.trim() && m.value.trim()),
     }
     update((d) => ({ ...d, basicInfo: next }))
@@ -83,7 +87,9 @@ export default function BasicInfoEditor({ open, onClose }: { open: boolean; onCl
             <TextField label="이름" value={form.name} onChange={(e) => set('name', e.target.value)} required />
             <TextField label="영문 이름" value={form.englishName} onChange={(e) => set('englishName', e.target.value)} />
           </Box>
-          <TextField label="한 줄 소개" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} multiline />
+          <TextField label="Home 헤드라인 (영문)" value={form.headline} onChange={(e) => set('headline', e.target.value)} placeholder="From Business to Artificial Intelligence" />
+          <TextField label="한 줄 소개 (Home 메인 메시지)" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} multiline />
+          <TextField label="Home 소개 문단" value={form.intro} onChange={(e) => set('intro', e.target.value)} multiline minRows={2} />
           <TextField label="경력 요약" value={form.experience} onChange={(e) => set('experience', e.target.value)} />
           <TextField label="전공" value={form.major} onChange={(e) => set('major', e.target.value)} />
         </Group>

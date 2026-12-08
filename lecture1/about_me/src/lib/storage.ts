@@ -1,5 +1,6 @@
 import { aboutMeData, DATA_VERSION, skillsSection } from '../data/aboutMeData'
-import type { AboutMeData } from '../data/types'
+import { LEGACY_DEFAULTS } from '../data/homeData'
+import type { AboutMeData, BasicInfo, Section } from '../data/types'
 
 /**
  * 영구 저장소: 브라우저 localStorage.
@@ -25,20 +26,61 @@ function isAboutMeData(value: unknown): value is AboutMeData {
   )
 }
 
-/** 버전이 다르거나 일부 필드가 빠진 데이터는 기본값으로 채운다. */
+const sameList = (a: unknown, b: string[]) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i])
+
+/**
+ * v2 → v3: Home 연동 필드를 채운다.
+ * 사용자가 직접 고친 문구는 건드리지 않고, 예전 기본 문구 그대로일 때만 새 문구로 바꾼다.
+ */
+function migrateV3(basicInfo: BasicInfo, sections: Section[]): { basicInfo: BasicInfo; sections: Section[] } {
+  const d = aboutMeData
+  const info = { ...basicInfo }
+  if (info.tagline === LEGACY_DEFAULTS.tagline) info.tagline = d.basicInfo.tagline
+  if (info.experience === LEGACY_DEFAULTS.experience) info.experience = d.basicInfo.experience
+  if (!info.email?.trim()) info.email = d.basicInfo.email
+  if (sameList(info.researchAreas, LEGACY_DEFAULTS.researchAreas)) info.researchAreas = d.basicInfo.researchAreas
+
+  const next = sections.map((s) => {
+    const def = d.sections.find((x) => x.id === s.id && x.kind === s.kind)
+    if (!def) return s
+    const out = { ...s } as Section
+    if (out.summary === undefined) out.summary = def.summary ?? ''
+    if (out.displayOrder === undefined) out.displayOrder = def.displayOrder
+    // Home 의 '핵심 전문 역량'은 v3 부터 스킬 섹션(8개 역량 그룹)이 맡는다 → 겹치지 않도록 기존 역량 섹션은 Home 에서 숨김
+    if (out.kind === 'expertise') out.showInHome = false
+    if (out.kind === 'story' && out.title === LEGACY_DEFAULTS.storyTitle) out.title = def.title
+    if (out.kind === 'story' && def.kind === 'story')
+      out.items = out.items.map((it) => (it.projectIds ? it : { ...it, projectIds: def.items.find((x) => x.id === it.id)?.projectIds ?? [] }))
+    if (out.kind === 'projects' && def.kind === 'projects')
+      out.items = out.items.map((p, i) => {
+        const dp = def.items.find((x) => x.id === p.id)
+        return { isPublished: true, showInHome: true, featured: dp?.featured ?? false, displayOrder: dp?.displayOrder ?? i + 1, ...p }
+      })
+    return out
+  })
+  return { basicInfo: info, sections: next }
+}
+
+/** 버전이 다르거나 일부 필드가 빠진 데이터는 기본값으로 채운다. 저장된 내용은 지우지 않는다. */
 export function normalize(data: AboutMeData): AboutMeData {
+  const version = data.version ?? 1
   let sections = data.sections
   // 버전 1 데이터에는 스킬 섹션이 없다 → '핵심 전문 역량' 다음에 넣는다
-  if ((data.version ?? 1) < 2 && !sections.some((s) => s.kind === 'skills')) {
+  if (version < 2 && !sections.some((s) => s.kind === 'skills')) {
     const at = sections.findIndex((s) => s.id === 'expertise')
     sections = [...sections.slice(0, at + 1), skillsSection, ...sections.slice(at + 1)]
   }
+  let basicInfo: BasicInfo = { ...aboutMeData.basicInfo, ...data.basicInfo }
+  if (version < 3) ({ basicInfo, sections } = migrateV3(basicInfo, sections))
+  basicInfo = { ...basicInfo, metrics: (basicInfo.metrics ?? []).map((m) => ({ showInHome: true, ...m })) }
+
+  const legacyLimit = data.skillSettings?.homeLimit
   return {
     ...aboutMeData,
     ...data,
     version: DATA_VERSION,
     sections,
-    basicInfo: { ...aboutMeData.basicInfo, ...data.basicInfo },
+    basicInfo,
     domains: Array.isArray(data.domains) && data.domains.length ? data.domains : aboutMeData.domains,
     domainLinks: Array.isArray(data.domainLinks) ? data.domainLinks : aboutMeData.domainLinks,
     skillCategories: Array.isArray(data.skillCategories) ? data.skillCategories : aboutMeData.skillCategories,
@@ -47,6 +89,13 @@ export function normalize(data: AboutMeData): AboutMeData {
       ...aboutMeData.skillSettings,
       ...data.skillSettings,
       network: data.skillSettings?.network?.nodes?.length ? data.skillSettings.network : aboutMeData.skillSettings.network,
+    },
+    competencies: Array.isArray(data.competencies) ? data.competencies : aboutMeData.competencies,
+    homeSettings: {
+      ...aboutMeData.homeSettings,
+      // v2 에서 사용자가 스킬 관리 화면에서 바꾼 홈 개수(기본 9가 아닐 때)는 이어받는다
+      ...(version < 3 && legacyLimit && legacyLimit !== 9 ? { maxSkills: legacyLimit } : {}),
+      ...data.homeSettings,
     },
   }
 }

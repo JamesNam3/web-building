@@ -8,12 +8,14 @@ import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
+import Alert from '@mui/material/Alert'
 import Snackbar from '@mui/material/Snackbar'
 import Typography from '@mui/material/Typography'
 import MoreHorizRoundedIcon from '@mui/icons-material/MoreHorizRounded'
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useAboutMe } from '../../context/AboutMeContext'
 import { tokens } from '../../theme'
+import HomeSettingsDialog, { OPEN_HOME_SETTINGS } from './HomeSettingsDialog'
 
 type Confirm = 'discard' | 'reset' | 'exit' | null
 
@@ -29,17 +31,20 @@ export default function EditBar() {
   const canSave = dirty || needsInitialSave
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
+  /** 저장 실패 메시지 — 변경 내용은 그대로 두고 다시 시도할 수 있게 */
+  const [saveError, setSaveError] = useState('')
   const [confirm, setConfirm] = useState<Confirm>(null)
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const doSave = async () => {
     setSaving(true)
+    setSaveError('')
     try {
       await save()
       setToast(backend === 'supabase' ? '저장했어요. 모든 방문자의 Home과 About Me에 반영돼요.' : '저장했어요. 이 브라우저에서 Home과 About Me에 반영돼요.')
     } catch (e) {
-      setToast(e instanceof Error ? e.message : '저장하지 못했어요.')
+      setSaveError(e instanceof Error ? e.message : '저장하지 못했어요.')
     } finally {
       setSaving(false)
     }
@@ -121,6 +126,13 @@ export default function EditBar() {
         </Box>
         <Button
           size="small"
+          onClick={() => window.dispatchEvent(new Event(OPEN_HOME_SETTINGS))}
+          sx={{ color: tokens.bg, display: { xs: 'none', md: 'inline-flex' } }}
+        >
+          Home 구성
+        </Button>
+        <Button
+          size="small"
           onClick={() => setConfirm('discard')}
           disabled={!dirty}
           sx={{ color: tokens.bg, '&.Mui-disabled': { color: 'rgba(247,245,240,0.35)' }, display: { xs: 'none', sm: 'inline-flex' } }}
@@ -151,6 +163,15 @@ export default function EditBar() {
           }}
         >
           변경 취소
+        </MenuItem>
+        <MenuItem
+          sx={{ display: { md: 'none' } }}
+          onClick={() => {
+            setMenu(null)
+            window.dispatchEvent(new Event(OPEN_HOME_SETTINGS))
+          }}
+        >
+          Home 구성
         </MenuItem>
         <MenuItem onClick={doExport}>JSON 내보내기</MenuItem>
         <MenuItem
@@ -210,6 +231,22 @@ export default function EditBar() {
           </>
         )}
       </Dialog>
+      <HomeSettingsDialog />
+      <Snackbar open={!!saveError} onClose={(_, reason) => reason !== 'clickaway' && setSaveError('')} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert
+          severity="error"
+          variant="filled"
+          onClose={() => setSaveError('')}
+          action={
+            <Button color="inherit" size="small" onClick={() => void doSave()} disabled={saving}>
+              다시 시도
+            </Button>
+          }
+          sx={{ maxWidth: 560 }}
+        >
+          {saveError} 수정한 내용은 그대로 남아 있어요.
+        </Alert>
+      </Snackbar>
       <Snackbar open={!!toast} autoHideDuration={5000} onClose={() => setToast('')} message={toast} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} />
     </>
   )

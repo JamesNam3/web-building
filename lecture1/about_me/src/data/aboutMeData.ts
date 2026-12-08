@@ -1,12 +1,13 @@
+import { defaultCompetencies, defaultHomeSettings } from './homeData'
 import { skillCategories, skillSettings, skillsData } from './skillsData'
-import type { AboutMeData, Section, SkillsSectionData } from './types'
+import type { AboutMeData, SkillsSectionData } from './types'
 
 /**
  * 초기 데이터 (편집 전 기본값).
  * 본인이 제공한 학력·경력·연구·개발 정보만 담았다. 확인되지 않은 성과 수치, 사용자 수,
  * 매출, 상용화 실적은 넣지 않는다. 이메일 도메인은 정해지면 편집 모드에서 입력한다.
  */
-export const DATA_VERSION = 2
+export const DATA_VERSION = 3
 
 /** 핵심 기술 및 전문 역량 섹션 (버전 1 데이터에는 없어서 storage 에서 끼워 넣는다) */
 export const skillsSection: SkillsSectionData = {
@@ -15,6 +16,8 @@ export const skillsSection: SkillsSectionData = {
   title: '핵심 기술 및 전문 역량',
   heading: 'Skills & Expertise',
   showInHome: true,
+  displayOrder: 3,
+  summary: '',
   content:
     '경영과 경제를 이해하고, 데이터를 분석하며, 인공지능을 연구하고, 소프트웨어로 해결책을 구현합니다. 각 기술은 실제 연구·컨설팅·개발 활동과 연결해서 보여 드립니다.',
 }
@@ -24,25 +27,29 @@ export const aboutMeData: AboutMeData = {
   basicInfo: {
     name: '남성휘',
     englishName: 'James Nam',
-    tagline: '경영을 이해하고, 기술을 연구하며, 현장의 변화를 설계합니다.',
+    tagline: '경영을 이해하고, 인공지능을 연구하며, 기술로 현장의 변화를 설계합니다.',
     roles: ['AX/DX Consultant', 'AI Researcher', 'AI Solution Developer', 'Educator'],
     education: ['무역학 학사', '경영학 석사(MBA)', '부경대학교 경제학 박사'],
     major: 'Applied Economics, Artificial Intelligence & Time Series Forecasting',
-    researchAreas: [
-      'Artificial Intelligence',
-      'Machine Learning & Deep Learning',
-      'Time Series Forecasting',
-      'Large Language Models',
-      'Applied Economics',
-      'AI Safety & Control',
-    ],
-    experience: '15년 실무 경력 · 7년 이상 컨설팅 경력',
+    researchAreas: ['Machine Learning', 'Deep Learning', 'Time Series Forecasting', 'Large Language Models', 'Applied Economics', 'Multimodal AI'],
+    experience: '15년 실무 경력 · 7년 이상 기업 컨설팅 경력',
     qualifications: ['경영지도사(Certified Management Consultant)'],
     affiliations: ['온플러스(주) 컨설팅 팀장', '동명대학교 SW학부 산학교수', '경성대학교 화장품학과 겸임교수'],
     photo: '',
-    email: '',
+    email: 'namseonghwe@naver.com',
     emailUser: 'namseonghwe',
     linkedin: 'https://kr.linkedin.com/in/james-nam-4784491b0',
+    headline: 'From Business to Artificial Intelligence',
+    intro:
+      '경영과 경제에 대한 전문성을 바탕으로 기업의 문제를 분석하고, 데이터와 인공지능을 활용하여 해결책을 설계하며, 실제 산업 현장에서 활용할 수 있는 시스템을 구현합니다.',
+    specialties: [
+      'AX/DX Consulting',
+      'Artificial Intelligence',
+      'Economic & Time Series Forecasting',
+      'AI Solution Development',
+      'Management Consulting',
+      'Research & Education',
+    ],
     metrics: [
       {
         id: 'm-career',
@@ -50,6 +57,7 @@ export const aboutMeData: AboutMeData = {
         value: '15+',
         note: '전체 실무 경력 연수입니다. 컨설팅, 연구, 교육, 개발 경력을 모두 포함합니다.',
         caption: 'Years',
+        showInHome: true,
       },
       {
         id: 'm-consulting',
@@ -57,6 +65,7 @@ export const aboutMeData: AboutMeData = {
         value: '7+',
         note: '기업 컨설팅을 수행한 경력 연수입니다.',
         caption: 'Years',
+        showInHome: true,
       },
       {
         id: 'm-papers',
@@ -64,6 +73,7 @@ export const aboutMeData: AboutMeData = {
         value: '200+',
         note: '학습하고 검토한 AI·머신러닝 관련 연구논문 수입니다. 논문 게재(출판) 실적이 아닙니다.',
         caption: 'Papers read · 게재 실적 아님',
+        showInHome: true,
       },
       {
         id: 'm-books',
@@ -71,6 +81,7 @@ export const aboutMeData: AboutMeData = {
         value: '40+',
         note: '학습한 인공지능·머신러닝·컴퓨터과학 분야 전문서적 수입니다. 저서 수가 아닙니다.',
         caption: 'Books studied',
+        showInHome: true,
       },
     ],
   },
@@ -145,9 +156,11 @@ export const aboutMeData: AboutMeData = {
     {
       id: 'career-story',
       kind: 'story',
-      title: 'AX 커리어 스토리',
+      title: '나의 AX/DX 커리어 스토리',
       heading: 'From Business to Artificial Intelligence',
       showInHome: true,
+      displayOrder: 1,
+      summary: '무역학, 경영학, 경제학을 공부하며 기업과 산업이 움직이는 원리를 이해해 왔습니다. 기업 컨설팅 경험을 바탕으로 인공지능과 소프트웨어를 연구하고 개발하며, 경영 문제를 기술적 해결책으로 전환하는 AX/DX 전문가로 성장하고 있습니다.',
       content: [
         '무역학, 경영학, 경제학을 공부하며 기업과 산업이 움직이는 원리를 이해해 왔습니다. 기업 컨설팅을 수행하는 과정에서 반복적인 문서 작성, 비효율적인 데이터 관리, 경험에 의존하는 의사결정 등 다양한 경영 문제를 접했습니다.',
         '이러한 문제를 보다 근본적으로 해결하기 위해 인공지능, 머신러닝, 딥러닝 및 소프트웨어 개발을 지속적으로 연구해 왔습니다. 특히 경제 및 산업 데이터를 활용한 시계열 예측, 대규모 언어모델 기반 예측 기술, 기업 업무에 적용할 수 있는 인공지능 시스템에 관심을 가지고 연구와 개발을 수행하고 있습니다.',
@@ -178,6 +191,7 @@ export const aboutMeData: AboutMeData = {
           description: '경제 및 산업 데이터를 통계와 계량경제로 분석하는 연구자의 관점을 갖추었습니다.',
           tags: ['Applied Economics', 'Econometrics'],
           domain: 'economics',
+          projectIds: ['p-forecast'],
         },
         {
           id: 't-consulting',
@@ -187,6 +201,7 @@ export const aboutMeData: AboutMeData = {
             '7년 이상 기업 컨설팅을 수행하며 반복 문서 작업, 비효율적인 데이터 관리, 경험 의존적 의사결정 같은 현장의 문제를 직접 마주했습니다. 현재 온플러스(주) 컨설팅 팀장입니다.',
           tags: ['경영지도사', 'ESG', 'Process Improvement'],
           domain: 'consulting',
+          projectIds: ['p-esg', 'p-erp'],
         },
         {
           id: 't-ai',
@@ -196,6 +211,7 @@ export const aboutMeData: AboutMeData = {
             '현장 문제를 근본적으로 풀기 위해 머신러닝, 딥러닝, 대규모 언어모델을 연구합니다. 경제·산업 지표의 시계열 예측과 TimeLLM, TimeGPT 기반 예측에 집중하고 있습니다.',
           tags: ['ML & DL', 'Time Series', 'LLM'],
           domain: 'ai',
+          projectIds: ['p-forecast', 'p-skin'],
         },
         {
           id: 't-software',
@@ -205,6 +221,7 @@ export const aboutMeData: AboutMeData = {
             '연구 결과를 실제 업무에 쓰이는 시스템으로 옮깁니다. ESG Genius, AI-Powered ERP처럼 기업 업무에 맞춘 AI 서비스를 직접 개발하고 있습니다.',
           tags: ['LLM API', 'RAG', 'Full-Stack'],
           domain: 'software',
+          projectIds: ['p-esg', 'p-erp', 'p-skin'],
         },
         {
           id: 't-ax',
@@ -214,6 +231,7 @@ export const aboutMeData: AboutMeData = {
             '컨설팅, 연구, 개발, 대학 교육(동명대학교 SW학부 산학교수, 경성대학교 화장품학과 겸임교수)을 하나로 연결해 AI가 현장에서 가치를 만들도록 설계합니다.',
           tags: ['AX', 'DX', 'Change Design'],
           domain: 'consulting',
+          projectIds: ['p-esg', 'p-erp', 'p-edu'],
         },
       ],
     },
@@ -222,7 +240,9 @@ export const aboutMeData: AboutMeData = {
       kind: 'expertise',
       title: '핵심 전문 역량',
       heading: 'Core Expertise',
-      showInHome: true,
+      showInHome: false,
+      displayOrder: 2,
+      summary: '',
       content:
         '숙련도를 근거 없는 점수로 표시하지 않습니다. 각 역량은 실제 연구와 프로젝트에서 어떻게 쓰였는지로 설명합니다.',
       items: [
@@ -300,6 +320,8 @@ export const aboutMeData: AboutMeData = {
       title: '일하는 원칙',
       heading: 'How I Work',
       showInHome: true,
+      displayOrder: 5,
+      summary: '',
       content: '네 가지 원칙은 실제 프로젝트에서 내린 판단에서 나왔습니다.',
       items: [
         {
@@ -342,6 +364,8 @@ export const aboutMeData: AboutMeData = {
       title: '주요 연구 및 개발 활동',
       heading: 'Research & Development',
       showInHome: true,
+      displayOrder: 4,
+      summary: '',
       content: '카드를 누르면 개발 목적, 구현 기능, 기술 스택과 실제 화면을 볼 수 있습니다.',
       items: [
         {
@@ -363,6 +387,10 @@ export const aboutMeData: AboutMeData = {
           links: [],
           images: [],
           domains: ['business', 'consulting', 'ai', 'software'],
+          isPublished: true,
+          showInHome: true,
+          featured: true,
+          displayOrder: 1,
         },
         {
           id: 'p-erp',
@@ -383,6 +411,10 @@ export const aboutMeData: AboutMeData = {
           links: [],
           images: [],
           domains: ['business', 'consulting', 'software'],
+          isPublished: true,
+          showInHome: true,
+          featured: true,
+          displayOrder: 2,
         },
         {
           id: 'p-skin',
@@ -401,6 +433,10 @@ export const aboutMeData: AboutMeData = {
           links: [],
           images: [],
           domains: ['ai', 'software'],
+          isPublished: true,
+          showInHome: true,
+          featured: true,
+          displayOrder: 3,
         },
         {
           id: 'p-forecast',
@@ -421,6 +457,10 @@ export const aboutMeData: AboutMeData = {
           links: [],
           images: [],
           domains: ['economics', 'ai'],
+          isPublished: true,
+          showInHome: true,
+          featured: true,
+          displayOrder: 4,
         },
         {
           id: 'p-edu',
@@ -439,6 +479,10 @@ export const aboutMeData: AboutMeData = {
           links: [],
           images: [],
           domains: ['education', 'ai'],
+          isPublished: true,
+          showInHome: true,
+          featured: false,
+          displayOrder: 5,
         },
       ],
     },
@@ -448,6 +492,8 @@ export const aboutMeData: AboutMeData = {
       title: '개인적인 이야기',
       heading: 'Beyond My Profession',
       showInHome: false,
+      displayOrder: 6,
+      summary: '',
       content: [
         '새로운 기술을 학습하고 직접 구현하는 과정 자체를 좋아합니다. 인공지능과 머신러닝 관련 전문서적과 연구논문을 지속적으로 공부하며, 학습한 내용을 실제 연구와 소프트웨어 개발에 적용하고 있습니다.',
         '복잡한 기술과 개념을 다른 사람이 쉽게 이해할 수 있도록 설명하고 교육하는 일에도 관심이 많습니다. 대학 강의와 기업 컨설팅을 통해 지식이 실제 문제 해결로 연결되는 과정을 중요하게 생각합니다.',
@@ -461,6 +507,8 @@ export const aboutMeData: AboutMeData = {
       title: '성장 목표',
       heading: 'Building a Better Future with AI',
       showInHome: true,
+      displayOrder: 7,
+      summary: '기업의 경영 문제와 산업 현장에 대한 이해를 기반으로 인공지능을 실질적인 비즈니스 가치로 전환하고, 장기적으로 안전하고 신뢰할 수 있는 인공지능 기술의 발전에 기여하고자 합니다.',
       content: [
         '저의 목표는 기업의 경영과 산업 현장에 대한 이해를 바탕으로 인공지능을 실질적인 비즈니스 가치로 전환하는 AX/DX 전문가로 성장하는 것입니다.',
         '기업의 업무 프로세스를 분석하고 반복적인 업무를 자동화하며, 데이터 기반 의사결정과 인공지능 활용이 조직의 일상적인 업무 방식으로 정착할 수 있도록 기여하고 싶습니다.',
@@ -483,11 +531,8 @@ export const aboutMeData: AboutMeData = {
   skillCategories,
   skills: skillsData,
   skillSettings,
-}
-
-/** 홈 화면 노출 대상(showInHome: true)인 섹션만 순서대로 반환한다. */
-export function getHomeSections(data: Pick<AboutMeData, 'sections'> = aboutMeData): Section[] {
-  return data.sections.filter((s) => s.showInHome)
+  competencies: defaultCompetencies,
+  homeSettings: defaultHomeSettings,
 }
 
 export default aboutMeData

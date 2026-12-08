@@ -5,14 +5,20 @@ import { tokens } from '../../theme'
 import Reveal from '../common/Reveal'
 
 /** 일하는 원칙 — 번호 + 원칙 + 의미 + 실제 적용 사례 */
-export default function PrinciplesList({ items, compact = false }: { items: PrincipleItem[]; compact?: boolean }) {
+export default function PrinciplesList({ items, compact = false, highlight }: { items: PrincipleItem[]; compact?: boolean; highlight?: string | null }) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 0, md: 0 }, mt: 4, borderTop: `1px solid ${tokens.line}` }}>
       {items.map((it, i) => (
         <Reveal key={it.id} delay={Math.min(i * 0.05, 0.2)}>
           <Box
             component="article"
+            id={`principle-${it.id}`}
             sx={{
+              scrollMarginTop: 140,
+              transition: 'background-color .6s',
+              bgcolor: highlight === it.id ? tokens.accentSoft : 'transparent',
+              borderRadius: highlight === it.id ? 2 : 0,
+              px: highlight === it.id ? { xs: 2, md: 3 } : undefined,
               height: '100%',
               py: { xs: 3, md: 3.5 },
               pr: { md: i % 2 === 0 ? 4 : 0 },

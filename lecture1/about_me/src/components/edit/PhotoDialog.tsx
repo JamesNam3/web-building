@@ -11,7 +11,8 @@ import Typography from '@mui/material/Typography'
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useAboutMe } from '../../context/AboutMeContext'
-import { fileToDataUrl, isHttpUrl } from '../../lib/image'
+import { isHttpUrl } from '../../lib/image'
+import { uploadImageFile } from '../../lib/upload'
 import { tokens } from '../../theme'
 
 /** 프로필 사진 변경: 파일 업로드(자동 축소) 또는 이미지 URL. 적용하면 draft 에만 반영된다 */
@@ -21,6 +22,7 @@ export default function PhotoDialog({ open, onClose }: { open: boolean; onClose:
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -36,9 +38,12 @@ export default function PhotoDialog({ open, onClose }: { open: boolean; onClose:
     if (!file) return
     setBusy(true)
     setError('')
+    setNotice('')
     try {
-      setValue(await fileToDataUrl(file, 640))
-      setUrl('')
+      const r = await uploadImageFile(file, 'profile', 640)
+      setValue(r.src)
+      setUrl(r.storedIn === 'storage' ? r.src : '')
+      setNotice(r.warning ?? (r.storedIn === 'storage' ? 'Supabase Storage 에 올렸어요. ‘적용’ 후 저장하면 Home·About Me 에 반영돼요.' : ''))
     } catch (err) {
       setError(err instanceof Error ? err.message : '이미지를 처리하지 못했어요.')
     } finally {
@@ -79,7 +84,7 @@ export default function PhotoDialog({ open, onClose }: { open: boolean; onClose:
           {busy ? '처리 중…' : '이미지 파일 올리기'}
         </Button>
         <Typography variant="caption" sx={{ color: tokens.muted, mt: -1.5 }}>
-          올린 이미지는 긴 변 640px JPEG로 줄여서 이 브라우저에 저장해요.
+          올린 이미지는 긴 변 640px JPEG로 줄여서 저장해요 (Supabase 모드: Storage, 브라우저 모드: 이 브라우저).
         </Typography>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <TextField
@@ -92,6 +97,7 @@ export default function PhotoDialog({ open, onClose }: { open: boolean; onClose:
           />
           <Button onClick={applyUrl}>미리보기</Button>
         </Box>
+        {notice && <Alert severity={notice.includes('직접') ? 'warning' : 'success'}>{notice}</Alert>}
         {error && <Alert severity="error">{error}</Alert>}
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2.5 }}>

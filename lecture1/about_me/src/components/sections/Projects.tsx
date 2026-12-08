@@ -13,8 +13,11 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
 import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
+import FitScreenRoundedIcon from '@mui/icons-material/FitScreenRounded'
+import ZoomInRoundedIcon from '@mui/icons-material/ZoomInRounded'
+import ZoomOutRoundedIcon from '@mui/icons-material/ZoomOutRounded'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import type { Domain, ProjectImage, ProjectItem, ProjectStatus } from '../../data/types'
 import { tokens } from '../../theme'
 import Reveal from '../common/Reveal'
@@ -43,7 +46,10 @@ export function ProjectCard({ project, onOpen, index }: { project: ProjectItem; 
           <Typography className="mono" sx={{ fontSize: 12, color: tokens.muted }}>
             {String(index + 1).padStart(2, '0')}
           </Typography>
-          <StatusChip status={project.status} />
+          <Box sx={{ display: 'flex', gap: 0.5 }}>
+            {project.isPublished === false && <Chip label="비공개" size="small" sx={{ height: 24, fontSize: 12, fontWeight: 700, bgcolor: tokens.surfaceSunken }} />}
+            <StatusChip status={project.status} />
+          </Box>
         </Box>
         <Typography component="h4" sx={{ fontSize: 21, fontWeight: 700, letterSpacing: '-0.025em', mt: 1.5 }}>
           {project.title}
@@ -83,61 +89,192 @@ export function ProjectGrid({ items, onOpen }: { items: ProjectItem[]; onOpen: (
   )
 }
 
-/** 전체 화면 이미지 뷰어 — 좌우 화살표 키, 스와이프 없이 버튼으로 이동 */
-function ImageViewer({ images, index, onClose, onIndex }: { images: ProjectImage[]; index: number | null; onClose: () => void; onIndex: (i: number) => void }) {
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+
+/**
+ * 전체 화면 이미지 뷰어 — 확대·축소(버튼, Ctrl/⌘+휠, 더블클릭, 두 손가락), 확대 후 끌어서 이동,
+ * 좌우 화살표 키·스와이프·썸네일로 화면 이동.
+ */
+export function ImageViewer({ images, index, onClose, onIndex }: { images: ProjectImage[]; index: number | null; onClose: () => void; onIndex: (i: number) => void }) {
   const open = index !== null
   const img = open ? images[index] : null
-  const go = (dir: number) => index !== null && onIndex((index + dir + images.length) % images.length)
+  const [zoom, setZoom] = useState(1)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef<{ startX: number; startY: number; panX: number; panY: number; dist: number; zoom: number } | null>(null)
+
+  const reset = () => {
+    setZoom(1)
+    setPan({ x: 0, y: 0 })
+  }
+  const go = (dir: number) => {
+    if (index === null || images.length < 2) return
+    reset()
+    onIndex((index + dir + images.length) % images.length)
+  }
+  const zoomBy = (f: number) =>
+    setZoom((z) => {
+      const nz = clamp(z * f, 1, 4)
+      if (nz === 1) setPan({ x: 0, y: 0 })
+      return nz
+    })
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'ArrowRight') go(1)
       if (e.key === 'ArrowLeft') go(-1)
+      if (e.key === '+' || e.key === '=') zoomBy(1.25)
+      if (e.key === '-') zoomBy(0.8)
+      if (e.key === '0') reset()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  // Ctrl/⌘ + 휠 확대 (페이지 확대를 막으려면 passive 가 아닌 리스너가 필요)
+  const setStage = useCallback((el: HTMLDivElement | null) => {
+    stageRef.current?.removeEventListener('wheel', onWheelNative)
+    stageRef.current = el
+    el?.addEventListener('wheel', onWheelNative, { passive: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  function onWheelNative(e: WheelEvent) {
+    if (!e.ctrlKey && !e.metaKey) return
+    e.preventDefault()
+    setZoom((z) => {
+      const nz = clamp(z * (e.deltaY < 0 ? 1.12 : 0.89), 1, 4)
+      if (nz === 1) setPan({ x: 0, y: 0 })
+      return nz
+    })
+  }
+
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* 캡처 실패는 무시 */
+    }
+    const pts = [...pointers.current.values()]
+    const dist = pts.length === 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0
+    gesture.current = { startX: e.clientX, startY: e.clientY, panX: pan.x, panY: pan.y, dist, zoom }
+  }
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!pointers.current.has(e.pointerId) || !gesture.current) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const g = gesture.current
+    const pts = [...pointers.current.values()]
+    if (pts.length === 2 && g.dist) {
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)
+      setZoom(clamp((g.zoom * d) / g.dist, 1, 4))
+    } else if (zoom > 1) {
+      setPan({ x: g.panX + (e.clientX - g.startX), y: g.panY + (e.clientY - g.startY) })
+    }
+  }
+  const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const g = gesture.current
+    pointers.current.delete(e.pointerId)
+    // 확대하지 않은 상태에서 좌우로 밀면 이전/다음 화면
+    if (g && zoom === 1 && pointers.current.size === 0 && e.pointerType !== 'mouse') {
+      const dx = e.clientX - g.startX
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - g.startY)) go(dx < 0 ? 1 : -1)
+    }
+    if (!pointers.current.size) gesture.current = null
+  }
+
+  const close = () => {
+    reset()
+    onClose()
+  }
+  const ctl = { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)', '&:hover': { bgcolor: 'rgba(255,255,255,0.18)' }, '&.Mui-disabled': { color: 'rgba(255,255,255,0.3)' } }
+
   return (
-    <Dialog open={open} onClose={onClose} fullScreen slotProps={{ paper: { sx: { bgcolor: 'rgba(20,26,36,0.96)', borderRadius: 0 } } }} aria-label="이미지 크게 보기">
-      <IconButton aria-label="닫기" onClick={onClose} sx={{ position: 'absolute', top: 12, right: 12, color: '#fff', zIndex: 2 }}>
-        <CloseRoundedIcon />
-      </IconButton>
-      <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: { xs: 2, md: 6 }, position: 'relative', minHeight: 0 }}>
+    <Dialog open={open} onClose={close} fullScreen slotProps={{ paper: { sx: { bgcolor: 'rgba(20,26,36,0.97)', borderRadius: 0 } } }} aria-label="프로젝트 화면 크게 보기">
+      <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 2, display: 'flex', gap: 1 }}>
+        <IconButton aria-label="축소" onClick={() => zoomBy(0.8)} disabled={zoom <= 1} sx={ctl}>
+          <ZoomOutRoundedIcon />
+        </IconButton>
+        <Box className="mono" aria-live="polite" sx={{ color: '#fff', fontSize: 13, alignSelf: 'center', minWidth: 44, textAlign: 'center' }}>
+          {Math.round(zoom * 100)}%
+        </Box>
+        <IconButton aria-label="확대" onClick={() => zoomBy(1.25)} disabled={zoom >= 4} sx={ctl}>
+          <ZoomInRoundedIcon />
+        </IconButton>
+        <IconButton aria-label="원래 크기" onClick={reset} disabled={zoom === 1} sx={ctl}>
+          <FitScreenRoundedIcon />
+        </IconButton>
+        <IconButton aria-label="닫기" onClick={close} sx={ctl}>
+          <CloseRoundedIcon />
+        </IconButton>
+      </Box>
+      <Box
+        ref={setStage}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onDoubleClick={() => (zoom > 1 ? reset() : setZoom(2))}
+        sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', p: { xs: 2, md: 7 }, position: 'relative', minHeight: 0, overflow: 'hidden', touchAction: 'none', cursor: zoom > 1 ? 'grab' : 'zoom-in', userSelect: 'none' }}
+      >
         <AnimatePresence mode="wait">
           {img && (
             <motion.img
               key={img.id}
               src={img.src}
               alt={img.caption || '프로젝트 화면'}
+              draggable={false}
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8 }}
+              style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: 8, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transition: gesture.current ? 'none' : 'transform .15s' }}
             />
           )}
         </AnimatePresence>
         {images.length > 1 && (
           <>
-            <IconButton aria-label="이전 이미지" onClick={() => go(-1)} sx={{ position: 'absolute', left: 8, color: '#fff', bgcolor: 'rgba(255,255,255,0.08)' }}>
+            <IconButton aria-label="이전 화면" onClick={() => go(-1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', left: 8 }}>
               <ChevronLeftRoundedIcon />
             </IconButton>
-            <IconButton aria-label="다음 이미지" onClick={() => go(1)} sx={{ position: 'absolute', right: 8, color: '#fff', bgcolor: 'rgba(255,255,255,0.08)' }}>
+            <IconButton aria-label="다음 화면" onClick={() => go(1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', right: 8 }}>
               <ChevronRightRoundedIcon />
             </IconButton>
           </>
         )}
       </Box>
-      <Typography sx={{ color: 'rgba(255,255,255,0.85)', textAlign: 'center', pb: 3, px: 2, fontSize: 14 }}>
-        {img?.caption}
-        {images.length > 1 && index !== null && (
-          <Box component="span" className="mono" sx={{ ml: 1.5, opacity: 0.6 }}>
-            {index + 1} / {images.length}
+      <Box sx={{ pb: 2.5, px: 2, textAlign: 'center' }}>
+        <Typography sx={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 }}>
+          {img?.caption}
+          {images.length > 1 && index !== null && (
+            <Box component="span" className="mono" sx={{ ml: 1.5, opacity: 0.6 }}>
+              {index + 1} / {images.length}
+            </Box>
+          )}
+        </Typography>
+        {images.length > 1 && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 1.5, overflowX: 'auto' }}>
+            {images.map((im, i) => (
+              <Box
+                key={im.id}
+                component="button"
+                type="button"
+                aria-label={`${i + 1}번째 화면`}
+                aria-current={i === index}
+                onClick={() => {
+                  reset()
+                  onIndex(i)
+                }}
+                sx={{ p: 0, border: `2px solid ${i === index ? tokens.accent : 'transparent'}`, borderRadius: 1, overflow: 'hidden', cursor: 'pointer', flexShrink: 0, bgcolor: 'transparent', opacity: i === index ? 1 : 0.6 }}
+              >
+                <Box component="img" src={im.src} alt="" sx={{ display: 'block', width: 64, height: 40, objectFit: 'cover' }} />
+              </Box>
+            ))}
           </Box>
         )}
-      </Typography>
+        <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, mt: 1, display: { xs: 'none', md: 'block' } }}>더블클릭·Ctrl+휠로 확대 · 끌어서 이동 · ← → 화면 이동</Typography>
+      </Box>
     </Dialog>
   )
 }

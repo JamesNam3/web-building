@@ -83,10 +83,10 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
 
   const [openSkill, setOpenSkill] = useState<string | null>(null)
   const [formId, setFormId] = useState<string | null>(null)
-  const [managerOpen, setManagerOpen] = useState(false)
+  const [managerOpen, setManagerOpen] = useState(() => params.get('manage') === '1')
   const [deleting, setDeleting] = useState<Skill | null>(null)
 
-  const projects = useMemo(() => projectsOf(data), [data])
+  const projects = useMemo(() => projectsOf(data, editMode), [data, editMode])
   const core = useMemo(() => data.skills.filter((s) => s.status !== 'interest'), [data.skills])
   const interests = getResearchInterests(data)
   const display = data.skillSettings.levelDisplay

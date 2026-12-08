@@ -93,10 +93,17 @@ export default function AboutPage() {
   const desktop = useMediaQuery('(min-width:900px)')
   const [params, setParams] = useSearchParams()
   // ?skill=<id> 만 있어도 스킬 섹션을 연다
-  const requested = params.get('section') ?? (params.get('skill') ? (sections.find((s) => s.kind === 'skills')?.id ?? null) : null)
+  const kindFallback = params.get('skill') ? 'skills' : params.get('project') ? 'projects' : null
+  const requested = params.get('section') ?? (kindFallback ? (sections.find((s) => s.kind === kindFallback)?.id ?? null) : null)
   const [active, setActive] = useState<string>(() => (requested && sections.some((s) => s.id === requested) ? requested : (sections[0]?.id ?? '')))
   const [expanded, setExpanded] = useState<string | false>(requested ?? false)
-  const [projectId, setProjectId] = useState<string | null>(null)
+  const [projectId, setProjectId] = useState<string | null>(() => params.get('project'))
+  const projectParam = params.get('project')
+  useEffect(() => {
+    if (projectParam) setProjectId(projectParam)
+  }, [projectParam])
+  const highlight = params.get('item')
+  const focus = params.get('focus')
   const [editing, setEditing] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Section | null>(null)
   const sectionsRef = useRef<HTMLDivElement>(null)
@@ -106,21 +113,31 @@ export default function AboutPage() {
     if (!requested || !sections.some((s) => s.id === requested)) return
     setActive(requested)
     setExpanded(requested)
-    const t = window.setTimeout(() => {
-      const target = desktop ? sectionsRef.current : document.getElementById(`acc-${requested}`)
-      target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // 원칙 하나(item) 또는 연구 관심 분야(focus=research)를 가리키면 그 위치까지 이동 (지연 로딩을 기다리며 재시도)
+    const innerId = highlight ? `principle-${highlight}` : focus === 'research' ? 'research-interests-title' : null
+    let tries = 0
+    let t = window.setTimeout(function scroll() {
+      const inner = innerId ? document.getElementById(innerId) : null
+      if (innerId && !inner && tries++ < 20) {
+        t = window.setTimeout(scroll, 150)
+        return
+      }
+      const target = inner ?? (desktop ? sectionsRef.current : document.getElementById(`acc-${requested}`))
+      target?.scrollIntoView({ behavior: 'smooth', block: inner ? 'center' : 'start' })
     }, 120)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requested])
+  }, [requested, highlight, focus])
 
   const current = sections.find((s) => s.id === active) ?? sections[0]
-  const project = allProjects(data).find((p) => p.id === projectId) ?? null
+  const project = allProjects(data, editMode).find((p) => p.id === projectId) ?? null
 
   const select = (id: string) => {
     setActive(id)
     const next = new URLSearchParams(params)
     next.set('section', id)
+    next.delete('item')
+    next.delete('focus')
     setParams(next, { replace: true })
   }
 
@@ -219,7 +236,7 @@ export default function AboutPage() {
                       title={current.title}
                       action={tools(current, sections.indexOf(current))}
                     />
-                    <SectionBody section={current} data={data} onOpenProject={setProjectId} />
+                    <SectionBody section={current} data={data} onOpenProject={setProjectId} highlight={highlight} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -251,7 +268,7 @@ export default function AboutPage() {
                 </AccordionSummary>
                 <AccordionDetails id={`acc-panel-${s.id}`} sx={{ px: 0, pb: 5 }}>
                   {editMode && <Box sx={{ mb: 3 }}>{tools(s, i)}</Box>}
-                  <SectionBody section={s} data={data} onOpenProject={setProjectId} />
+                  <SectionBody section={s} data={data} onOpenProject={setProjectId} highlight={highlight} />
                 </AccordionDetails>
               </Accordion>
             ))}
@@ -264,7 +281,18 @@ export default function AboutPage() {
         )}
       </Box>
 
-      <ProjectDialog project={project} domains={data.domains} onClose={() => setProjectId(null)} />
+      <ProjectDialog
+        project={project}
+        domains={data.domains}
+        onClose={() => {
+          setProjectId(null)
+          if (params.has('project')) {
+            const next = new URLSearchParams(params)
+            next.delete('project')
+            setParams(next, { replace: true })
+          }
+        }}
+      />
       {editMode && <SectionEditor sectionId={editing} onClose={() => setEditing(null)} />}
       <Dialog open={!!deleting} onClose={() => setDeleting(null)} maxWidth="xs">
         <DialogTitle>섹션 삭제</DialogTitle>

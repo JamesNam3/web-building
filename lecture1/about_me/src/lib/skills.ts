@@ -5,7 +5,7 @@ import type { AboutMeData, ProjectItem, Skill, SkillCategory, SkillLinkStatus } 
  * 스킬 헬퍼 — About Me 와 Home 이 같은 데이터(AboutMeData)를 쓴다.
  * 마지막 인자 source 를 생략하면 기본 데이터, 화면에서는 useAboutMe().data 를 넘긴다.
  */
-type Source = Pick<AboutMeData, 'skills' | 'skillCategories' | 'skillSettings' | 'sections'>
+type Source = Pick<AboutMeData, 'skills' | 'skillCategories' | 'skillSettings' | 'sections'> & Partial<Pick<AboutMeData, 'homeSettings'>>
 const DEFAULT: Source = aboutMeData
 
 export type LevelTier = 'Expert' | 'Advanced' | 'Proficient' | 'Intermediate' | 'Developing' | 'Learning' | 'Not Evaluated'
@@ -62,14 +62,31 @@ export const LINK_STATUS_LABEL: Record<SkillLinkStatus, string> = {
 const isCore = (s: Skill) => s.status !== 'interest'
 const byOrder = (a: Skill, b: Skill) => a.displayOrder - b.displayOrder
 
-export function projectsOf(source: Pick<AboutMeData, 'sections'> = DEFAULT): ProjectItem[] {
-  return source.sections.flatMap((s) => (s.kind === 'projects' ? s.items : []))
+/** 프로젝트 목록. 기본은 공개(isPublished !== false)된 것만 — 관리자 화면에서만 includeHidden */
+export function projectsOf(source: Pick<AboutMeData, 'sections'> = DEFAULT, includeHidden = false): ProjectItem[] {
+  return source.sections.flatMap((s) => (s.kind === 'projects' ? s.items : [])).filter((p) => includeHidden || p.isPublished !== false)
 }
 
-/** 홈 화면 표시 스킬: showInHome 인 것만, 사용자 지정 순서로, 설정한 개수만큼 */
-export function getHomeSkills(limit?: number, source: Source = DEFAULT): Skill[] {
-  const n = limit ?? source.skillSettings.homeLimit
-  return source.skills.filter((s) => s.showInHome && isCore(s)).sort(byOrder).slice(0, Math.max(0, n))
+/** 카테고리별로 돌아가며 하나씩 골라 영역이 한쪽으로 쏠리지 않게 한다 (각 카테고리 안에서는 대표 → 지정 순서) */
+function balancedPick(list: Skill[], n: number): Skill[] {
+  const groups = new Map<string, Skill[]>()
+  for (const s of sortSkills(list, 'featured')) groups.set(s.category, [...(groups.get(s.category) ?? []), s])
+  const queues = [...groups.values()]
+  const out: Skill[] = []
+  while (out.length < n && queues.some((q) => q.length)) for (const q of queues) if (q.length && out.length < n) out.push(q.shift()!)
+  return out
+}
+
+/**
+ * 홈 화면 표시 스킬: showInHome 이고 연구 관심 분야가 아닌 것만.
+ * 정렬은 homeSettings.skillSortBy — featured(대표 먼저) · custom(지정 순서) · level(숙련도순, 미평가는 맨 뒤) · balanced(카테고리 균형).
+ * 원본 배열은 바꾸지 않는다 (sortSkills 가 복사 후 정렬).
+ */
+export function getHomeSkills(limit?: number, source: Source = DEFAULT, sortBy?: string): Skill[] {
+  const n = Math.max(0, limit ?? source.homeSettings?.maxSkills ?? source.skillSettings.homeLimit ?? 8)
+  const sort = sortBy ?? source.homeSettings?.skillSortBy ?? 'featured'
+  const pool = source.skills.filter((s) => s.showInHome && isCore(s))
+  return sort === 'balanced' ? balancedPick(pool, n) : sortSkills(pool, sort).slice(0, n)
 }
 
 export function getFeaturedSkills(source: Source = DEFAULT): Skill[] {

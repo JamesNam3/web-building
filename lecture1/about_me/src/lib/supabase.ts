@@ -88,3 +88,36 @@ export async function checkIsAdmin(): Promise<boolean> {
   }
   return data === true
 }
+
+/** 공개 문서가 다른 곳에서 저장되면 updated_at 을 알려 준다. 구독 해제 함수를 돌려준다 */
+export function subscribeRemote(onChange: (updatedAt: string) => void): () => void {
+  const client = supabase
+  if (!client) return () => {}
+  const channel = client
+    .channel('about-me-doc')
+    .on('postgres_changes', { event: '*', schema: 'public', table: TABLE, filter: `id=eq.${DOC_ID}` }, (payload) => {
+      const at = (payload.new as { updated_at?: string } | null)?.updated_at
+      if (at) onChange(at)
+    })
+    .subscribe()
+  return () => {
+    void client.removeChannel(channel)
+  }
+}
+
+const BUCKET = 'about-me'
+
+/**
+ * 관리자 이미지 업로드 (Supabase Storage, 공개 버킷 about-me). 공개 URL 을 돌려준다.
+ * 버킷·정책은 supabase/migrations/002_home_storage_realtime.sql 로 만든다.
+ */
+export async function uploadImage(blob: Blob, folder: 'profile' | 'projects'): Promise<string> {
+  if (!supabase) throw new Error('Supabase 가 설정되지 않았어요.')
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false })
+  if (error) {
+    if (/bucket not found/i.test(error.message)) throw new Error('이미지 저장소(about-me 버킷)가 아직 없어요. 002 SQL 을 실행해 주세요.')
+    throw new Error(permissionHint(error.message))
+  }
+  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+}
