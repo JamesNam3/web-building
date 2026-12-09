@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Tooltip from '@mui/material/Tooltip'
@@ -5,7 +6,7 @@ import Typography from '@mui/material/Typography'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import type { PointerEvent } from 'react'
 import type { ProjectItem, Skill, SkillCategory, SkillSettings } from '../../data/types'
-import { STATUS_LABEL } from '../../lib/skills'
+import { statusLabel } from '../../lib/skills'
 import { tokens } from '../../theme'
 import LevelMeter from './LevelMeter'
 import SkillIcon from './SkillIcon'
@@ -39,7 +40,7 @@ function ProjectLinks({ projects, onOpenProject, max = 3 }: { projects: ProjectI
             e.stopPropagation()
             onOpenProject?.(p.id)
           }}
-          aria-label={`관련 프로젝트 ${p.title} 보기`}
+          aria-label={tr(`관련 프로젝트 ${p.title} 보기`, `View related project ${p.title}`)}
           sx={{ px: 0.85, py: 0.3, borderRadius: 1, fontSize: 12, fontWeight: 600, color: tokens.ink2, bgcolor: tokens.surfaceSunken, '&:hover': { bgcolor: tokens.accentSoft, color: tokens.ink } }}
         >
           {p.title}
@@ -70,7 +71,7 @@ export default function SkillCard({ skill, category, projects, display, onOpen, 
     <Tooltip title={tip} placement="top" enterDelay={350} disableTouchListener>
       <ButtonBase
         onClick={onOpen}
-        aria-label={`${skill.name} 자세히 보기`}
+        aria-label={tr(`${skill.name} 자세히 보기`, `View ${skill.name} details`)}
         sx={{ position: 'absolute', inset: 0, borderRadius: 'inherit', zIndex: 0, '&.Mui-focusVisible': { outline: `2px solid ${tokens.ink}`, outlineOffset: 2 } }}
       />
     </Tooltip>
@@ -101,7 +102,7 @@ export default function SkillCard({ skill, category, projects, display, onOpen, 
           <Box sx={{ minWidth: 0 }}>
             <Typography sx={{ fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.5 }} noWrap>
               {skill.name}
-              {featured && <StarRoundedIcon aria-label="대표 스킬" sx={{ fontSize: 15, color: tokens.accent }} />}
+              {featured && <StarRoundedIcon aria-label={tr('대표 스킬', 'Featured skill')} sx={{ fontSize: 15, color: tokens.accent }} />}
             </Typography>
             <Typography sx={{ fontSize: 12.5, color: tokens.muted, display: { md: 'none' } }} noWrap>
               {category.ko} · {skill.application}
@@ -168,12 +169,12 @@ export default function SkillCard({ skill, category, projects, display, onOpen, 
         {featured ? (
           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.25, px: 0.75, py: 0.25, borderRadius: 1, bgcolor: tokens.accentSoft, fontSize: 11.5, fontWeight: 700, color: tokens.ink, flexShrink: 0 }}>
             <StarRoundedIcon sx={{ fontSize: 13, color: tokens.accent }} />
-            대표
+            {tr('대표', 'Featured')}
           </Box>
         ) : (
           skill.status !== 'professional' && (
             <Typography component="span" sx={{ fontSize: 11.5, fontWeight: 600, color: tokens.muted, border: `1px solid ${tokens.line}`, px: 0.75, borderRadius: 1, flexShrink: 0 }}>
-              {STATUS_LABEL[skill.status]}
+              {statusLabel(skill.status)}
             </Typography>
           )
         )}

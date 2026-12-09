@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Typography from '@mui/material/Typography'
@@ -18,7 +19,7 @@ export default memo(function HomePrinciples({ sectionId, items }: { sectionId: s
           <ButtonBase
             component={RouterLink}
             to={`/about?section=${encodeURIComponent(sectionId)}&item=${encodeURIComponent(it.id)}`}
-            aria-label={`${it.english} — 적용 사례 보기`}
+            aria-label={tr(`${it.english} — 적용 사례 보기`, `${it.english} — see it in practice`)}
             sx={{
               width: '100%',
               height: '100%',

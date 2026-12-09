@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { AnimatePresence, motion } from 'motion/react'
@@ -50,7 +51,7 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
         // 노드가 있는 범위만 잘라서 모바일에서도 글자가 덜 작아지게
         viewBox={`50 4 ${W - 100} ${H - 8}`}
         role="group"
-        aria-label="전문 영역 연결 구조. 영역을 선택하면 관련 학력, 경력, 연구 분야가 표시됩니다."
+        aria-label={tr('전문 영역 연결 구조. 영역을 선택하면 관련 학력, 경력, 연구 분야가 표시됩니다.', 'How my areas of expertise connect. Select an area to see related education, experience and research.')}
         sx={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}
       >
         {links.map((l) => {
@@ -134,7 +135,7 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
                 {d.ko.length > 5 ? d.ko.replace(' 개발', '') : d.ko}
               </text>
               <text x={x} y={y + 19} textAnchor="middle" fontSize={10.5} fontFamily={tokens.mono} fill={selected ? 'rgba(255,255,255,0.75)' : tokens.muted}>
-                {d.label}
+                {d.label !== d.ko ? d.label : ''}
               </text>
             </g>
           )
@@ -154,8 +155,8 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
               </Typography>
               <Typography sx={{ color: tokens.ink2, mt: 1.25, fontSize: 16 }}>{current.description}</Typography>
               {[
-                ['학력·경력·자격', current.career],
-                ['연구·관심 분야', current.research],
+                [tr('학력·경력·자격', 'Education, experience & credentials'), current.career],
+                [tr('연구·관심 분야', 'Research & interests'), current.research],
               ].map(([title, list]) => (
                 <Box key={title as string} sx={{ mt: 2.5 }}>
                   <Typography sx={{ fontSize: 13, fontWeight: 700, color: tokens.muted, mb: 0.75 }}>{title as string}</Typography>

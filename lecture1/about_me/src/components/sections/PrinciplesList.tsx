@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import type { PrincipleItem } from '../../data/types'
@@ -41,7 +42,7 @@ export default function PrinciplesList({ items, compact = false, highlight }: { 
             <Typography sx={{ fontSize: 15.5, color: tokens.ink2, mt: 1 }}>{it.meaning}</Typography>
             {!compact && it.example && (
               <Box sx={{ mt: 2, pl: 1.75, borderLeft: `2px solid ${tokens.sage}` }}>
-                <Typography sx={{ fontSize: 12, fontWeight: 700, color: tokens.sageInk }}>실제 적용</Typography>
+                <Typography sx={{ fontSize: 12, fontWeight: 700, color: tokens.sageInk }}>{tr('실제 적용', 'In practice')}</Typography>
                 <Typography sx={{ fontSize: 14.5, color: tokens.ink, mt: 0.25 }}>{it.example}</Typography>
               </Box>
             )}

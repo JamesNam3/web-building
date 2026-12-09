@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import Skeleton from '@mui/material/Skeleton'
@@ -5,7 +6,7 @@ import Skeleton from '@mui/material/Skeleton'
 /** 서버에서 처음 불러오는 동안 (캐시가 없을 때만) */
 export default function HomeSkeleton() {
   return (
-    <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 11 } }} aria-busy="true" aria-label="불러오는 중">
+    <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 11 } }} aria-busy="true" aria-label={tr('불러오는 중', 'Loading')}>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0,1fr) 360px' }, gap: 7 }}>
         <Box>
           <Skeleton width={260} height={22} />

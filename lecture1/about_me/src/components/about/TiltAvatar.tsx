@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
@@ -57,7 +58,7 @@ export default function TiltAvatar({ src, name, initials, size = { xs: 168, md: 
         />
         <Avatar
           src={src || undefined}
-          alt={`${name} 프로필 사진`}
+          alt={tr(`${name} 프로필 사진`, `Profile photo of ${name}`)}
           variant="rounded"
           sx={{
             width: '100%',

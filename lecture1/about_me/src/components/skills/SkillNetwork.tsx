@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Chip from '@mui/material/Chip'
@@ -49,7 +50,7 @@ function Detail({ node, skills, categories, projects, onOpenSkill, onOpenProject
       </Typography>
       <Typography sx={{ fontSize: 15, color: tokens.ink2, mt: 1 }}>{node.description}</Typography>
 
-      <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 1 }}>세부 기술 · {list.length}</Typography>
+      <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 1 }}>{tr('세부 기술', 'Skills')} · {list.length}</Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.6 }}>
         {list.map((s) => (
           <Chip
@@ -65,7 +66,7 @@ function Detail({ node, skills, categories, projects, onOpenSkill, onOpenProject
 
       {evidence.length > 0 && (
         <>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 0.75 }}>연구·실무 활동</Typography>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 0.75 }}>{tr('연구·실무 활동', 'Research & practice')}</Typography>
           <Box component="ul" sx={{ m: 0, pl: 2.25, display: 'grid', gap: 0.4, fontSize: 14, color: tokens.ink, '& li::marker': { color: tokens.sage } }}>
             {evidence.map((e) => (
               <li key={e}>{e}</li>
@@ -76,7 +77,7 @@ function Detail({ node, skills, categories, projects, onOpenSkill, onOpenProject
 
       {related.length > 0 && (
         <>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 0.75 }}>관련 프로젝트</Typography>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted, mt: 2.5, mb: 0.75 }}>{tr('관련 프로젝트', 'Related projects')}</Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
             {related.map((p) => (
               <ButtonBase key={p.id} onClick={() => onOpenProject(p.id)} sx={{ px: 1.25, py: 0.6, borderRadius: 1.5, border: `1px solid ${tokens.line}`, fontSize: 13.5, fontWeight: 600, '&:hover': { borderColor: tokens.ink } }}>
@@ -137,7 +138,7 @@ export default function SkillNetwork(props: Props) {
   if (!desktop) {
     return (
       <Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 1, mb: 3 }} role="tablist" aria-label="전문 영역">
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 1, mb: 3 }} role="tablist" aria-label={tr('전문 영역', 'Areas of expertise')}>
           {network.nodes.map((n) => {
             const on = n.id === current.id
             return (
@@ -209,7 +210,7 @@ export default function SkillNetwork(props: Props) {
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           role="group"
-          aria-label="전문 영역 네트워크. 영역을 선택하면 세부 기술과 관련 프로젝트가 표시됩니다. 빈 곳을 끌어 이동하고, 오른쪽 아래 버튼으로 확대·축소합니다."
+          aria-label={tr('전문 영역 네트워크. 영역을 선택하면 세부 기술과 관련 프로젝트가 표시됩니다. 빈 곳을 끌어 이동하고, 오른쪽 아래 버튼으로 확대·축소합니다.', 'Expertise network. Select an area to see its skills and related projects. Drag empty space to pan and use the buttons at the bottom right to zoom.')}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -266,7 +267,7 @@ export default function SkillNetwork(props: Props) {
                   role="button"
                   tabIndex={0}
                   aria-pressed={sel}
-                  aria-label={`${n.ko} (${n.label}), 기술 ${count}개`}
+                  aria-label={tr(`${n.ko} (${n.label}), 기술 ${count}개`, `${n.label}, ${count} skills`)}
                   onClick={() => setActive(n.id)}
                   onKeyDown={(e) => onKeyNode(e, n.id)}
                   onPointerEnter={() => setHover(n.id)}
@@ -288,24 +289,24 @@ export default function SkillNetwork(props: Props) {
           </g>
         </Box>
         <Box sx={{ position: 'absolute', right: 10, bottom: 10, display: 'flex', gap: 0.5, bgcolor: tokens.surface, border: `1px solid ${tokens.line}`, borderRadius: 2, p: 0.25 }}>
-          <Tooltip title="확대 (Ctrl + 휠)">
-            <IconButton size="small" aria-label="확대" onClick={() => zoomAt(1.2)}>
+          <Tooltip title={tr('확대 (Ctrl + 휠)', 'Zoom in (Ctrl + wheel)')}>
+            <IconButton size="small" aria-label={tr('확대', 'Zoom in')} onClick={() => zoomAt(1.2)}>
               <AddRoundedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="축소">
-            <IconButton size="small" aria-label="축소" onClick={() => zoomAt(1 / 1.2)}>
+          <Tooltip title={tr('축소', 'Zoom out')}>
+            <IconButton size="small" aria-label={tr('축소', 'Zoom out')} onClick={() => zoomAt(1 / 1.2)}>
               <RemoveRoundedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
-          <Tooltip title="처음 위치">
-            <IconButton size="small" aria-label="처음 위치로" onClick={() => setView({ k: 1, x: 0, y: 0 })}>
+          <Tooltip title={tr('처음 위치', 'Reset view')}>
+            <IconButton size="small" aria-label={tr('처음 위치로', 'Reset view')} onClick={() => setView({ k: 1, x: 0, y: 0 })}>
               <CenterFocusStrongOutlinedIcon fontSize="small" />
             </IconButton>
           </Tooltip>
         </Box>
         <Typography className="mono" sx={{ position: 'absolute', left: 14, bottom: 12, fontSize: 11, color: tokens.muted }}>
-          {Math.round(view.k * 100)}% · 끌어서 이동
+          {Math.round(view.k * 100)}% · {tr('끌어서 이동', 'drag to pan')}
         </Typography>
         <Box component="style" dangerouslySetInnerHTML={{ __html: `.net-node:focus-visible circle{stroke:${tokens.accent};stroke-width:3}` }} />
       </Box>

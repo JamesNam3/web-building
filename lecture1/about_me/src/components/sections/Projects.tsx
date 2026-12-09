@@ -1,3 +1,4 @@
+import { projectStatusLabel, tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CardActionArea from '@mui/material/CardActionArea'
@@ -31,14 +32,14 @@ const STATUS_STYLE: Record<ProjectStatus, { bg: string; fg: string }> = {
 
 export function StatusChip({ status }: { status: ProjectStatus }) {
   const s = STATUS_STYLE[status] ?? STATUS_STYLE['완료']
-  return <Chip label={status} size="small" sx={{ bgcolor: s.bg, color: s.fg, fontWeight: 700, fontSize: 12, height: 24 }} />
+  return <Chip label={projectStatusLabel(status)} size="small" sx={{ bgcolor: s.bg, color: s.fg, fontWeight: 700, fontSize: 12, height: 24 }} />
 }
 
 export function ProjectCard({ project, onOpen, index }: { project: ProjectItem; onOpen: () => void; index: number }) {
   const cover = project.images[0]
   return (
     <Card component="article" sx={{ height: '100%', transition: 'border-color .2s, transform .2s', '&:hover': { borderColor: tokens.lineStrong, transform: 'translateY(-2px)' } }}>
-      <CardActionArea onClick={onOpen} aria-label={`${project.title} 자세히 보기`} sx={{ height: '100%', p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }}>
+      <CardActionArea onClick={onOpen} aria-label={tr(`${project.title} 자세히 보기`, `View ${project.title} details`)} sx={{ height: '100%', p: { xs: 2.5, md: 3 }, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start' }}>
         {cover && (
           <Box component="img" src={cover.src} alt="" loading="lazy" sx={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 1.5, mb: 2, border: `1px solid ${tokens.line}` }} />
         )}
@@ -47,7 +48,7 @@ export function ProjectCard({ project, onOpen, index }: { project: ProjectItem; 
             {String(index + 1).padStart(2, '0')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 0.5 }}>
-            {project.isPublished === false && <Chip label="비공개" size="small" sx={{ height: 24, fontSize: 12, fontWeight: 700, bgcolor: tokens.surfaceSunken }} />}
+            {project.isPublished === false && <Chip label={tr('비공개', 'Hidden')} size="small" sx={{ height: 24, fontSize: 12, fontWeight: 700, bgcolor: tokens.surfaceSunken }} />}
             <StatusChip status={project.status} />
           </Box>
         </Box>
@@ -65,7 +66,7 @@ export function ProjectCard({ project, onOpen, index }: { project: ProjectItem; 
           {project.techStack.length > 4 && <Chip label={`+${project.techStack.length - 4}`} size="small" sx={{ fontFamily: tokens.mono, fontSize: 11.5 }} />}
         </Box>
         <Typography sx={{ display: 'flex', alignItems: 'center', gap: 0.5, fontSize: 13.5, fontWeight: 700, mt: 2 }}>
-          자세히 보기 <NorthEastRoundedIcon sx={{ fontSize: 15 }} />
+          {tr('자세히 보기', 'View details')} <NorthEastRoundedIcon sx={{ fontSize: 15 }} />
           {project.images.length > 0 && (
             <Box component="span" sx={{ ml: 'auto', display: 'inline-flex', alignItems: 'center', gap: 0.5, color: tokens.muted, fontWeight: 500, fontSize: 12.5 }}>
               <ImageOutlinedIcon sx={{ fontSize: 15 }} /> {project.images.length}
@@ -191,21 +192,21 @@ export function ImageViewer({ images, index, onClose, onIndex }: { images: Proje
   const ctl = { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)', '&:hover': { bgcolor: 'rgba(255,255,255,0.18)' }, '&.Mui-disabled': { color: 'rgba(255,255,255,0.3)' } }
 
   return (
-    <Dialog open={open} onClose={close} fullScreen slotProps={{ paper: { sx: { bgcolor: 'rgba(20,26,36,0.97)', borderRadius: 0 } } }} aria-label="프로젝트 화면 크게 보기">
+    <Dialog open={open} onClose={close} fullScreen slotProps={{ paper: { sx: { bgcolor: 'rgba(20,26,36,0.97)', borderRadius: 0 } } }} aria-label={tr('프로젝트 화면 크게 보기', 'Project screen viewer')}>
       <Box sx={{ position: 'absolute', top: 12, right: 12, zIndex: 2, display: 'flex', gap: 1 }}>
-        <IconButton aria-label="축소" onClick={() => zoomBy(0.8)} disabled={zoom <= 1} sx={ctl}>
+        <IconButton aria-label={tr('축소', 'Zoom out')} onClick={() => zoomBy(0.8)} disabled={zoom <= 1} sx={ctl}>
           <ZoomOutRoundedIcon />
         </IconButton>
         <Box className="mono" aria-live="polite" sx={{ color: '#fff', fontSize: 13, alignSelf: 'center', minWidth: 44, textAlign: 'center' }}>
           {Math.round(zoom * 100)}%
         </Box>
-        <IconButton aria-label="확대" onClick={() => zoomBy(1.25)} disabled={zoom >= 4} sx={ctl}>
+        <IconButton aria-label={tr('확대', 'Zoom in')} onClick={() => zoomBy(1.25)} disabled={zoom >= 4} sx={ctl}>
           <ZoomInRoundedIcon />
         </IconButton>
-        <IconButton aria-label="원래 크기" onClick={reset} disabled={zoom === 1} sx={ctl}>
+        <IconButton aria-label={tr('원래 크기', 'Actual size')} onClick={reset} disabled={zoom === 1} sx={ctl}>
           <FitScreenRoundedIcon />
         </IconButton>
-        <IconButton aria-label="닫기" onClick={close} sx={ctl}>
+        <IconButton aria-label={tr('닫기', 'Close')} onClick={close} sx={ctl}>
           <CloseRoundedIcon />
         </IconButton>
       </Box>
@@ -223,7 +224,7 @@ export function ImageViewer({ images, index, onClose, onIndex }: { images: Proje
             <motion.img
               key={img.id}
               src={img.src}
-              alt={img.caption || '프로젝트 화면'}
+              alt={img.caption || tr('프로젝트 화면', 'Project screen')}
               draggable={false}
               initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -235,10 +236,10 @@ export function ImageViewer({ images, index, onClose, onIndex }: { images: Proje
         </AnimatePresence>
         {images.length > 1 && (
           <>
-            <IconButton aria-label="이전 화면" onClick={() => go(-1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', left: 8 }}>
+            <IconButton aria-label={tr('이전 화면', 'Previous screen')} onClick={() => go(-1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', left: 8 }}>
               <ChevronLeftRoundedIcon />
             </IconButton>
-            <IconButton aria-label="다음 화면" onClick={() => go(1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', right: 8 }}>
+            <IconButton aria-label={tr('다음 화면', 'Next screen')} onClick={() => go(1)} onPointerDown={(e) => e.stopPropagation()} sx={{ ...ctl, position: 'absolute', right: 8 }}>
               <ChevronRightRoundedIcon />
             </IconButton>
           </>
@@ -260,7 +261,7 @@ export function ImageViewer({ images, index, onClose, onIndex }: { images: Proje
                 key={im.id}
                 component="button"
                 type="button"
-                aria-label={`${i + 1}번째 화면`}
+                aria-label={tr(`${i + 1}번째 화면`, `Screen ${i + 1}`)}
                 aria-current={i === index}
                 onClick={() => {
                   reset()
@@ -273,7 +274,7 @@ export function ImageViewer({ images, index, onClose, onIndex }: { images: Proje
             ))}
           </Box>
         )}
-        <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, mt: 1, display: { xs: 'none', md: 'block' } }}>더블클릭·Ctrl+휠로 확대 · 끌어서 이동 · ← → 화면 이동</Typography>
+        <Typography sx={{ color: 'rgba(255,255,255,0.45)', fontSize: 12, mt: 1, display: { xs: 'none', md: 'block' } }}>{tr('더블클릭·Ctrl+휠로 확대 · 끌어서 이동 · ← → 화면 이동', 'Double-click or Ctrl+wheel to zoom · drag to pan · ← → to switch screens')}</Typography>
       </Box>
     </Dialog>
   )
@@ -303,7 +304,7 @@ export function ProjectDialog({ project, domains, onClose }: { project: ProjectI
       <Dialog open={!!project} onClose={onClose} fullWidth maxWidth="md" fullScreen={fullScreen} scroll="body" aria-labelledby="project-dialog-title">
         {p && (
           <DialogContent sx={{ p: { xs: 3, md: 5 }, position: 'relative' }}>
-            <IconButton aria-label="닫기" onClick={onClose} sx={{ position: 'absolute', top: 12, right: 12 }}>
+            <IconButton aria-label={tr('닫기', 'Close')} onClick={onClose} sx={{ position: 'absolute', top: 12, right: 12 }}>
               <CloseRoundedIcon />
             </IconButton>
             <StatusChip status={p.status} />
@@ -323,7 +324,7 @@ export function ProjectDialog({ project, domains, onClose }: { project: ProjectI
                     component="button"
                     type="button"
                     onClick={() => setViewer(i)}
-                    aria-label={`${img.caption || `화면 ${i + 1}`} 크게 보기`}
+                    aria-label={tr(`${img.caption || `화면 ${i + 1}`} 크게 보기`, `View ${img.caption || `screen ${i + 1}`} full size`)}
                     sx={{ p: 0, border: `1px solid ${tokens.line}`, borderRadius: 1.5, overflow: 'hidden', cursor: 'zoom-in', bgcolor: tokens.surfaceSunken, textAlign: 'left' }}
                   >
                     <Box component="img" src={img.src} alt="" loading="lazy" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }} />
@@ -333,10 +334,10 @@ export function ProjectDialog({ project, domains, onClose }: { project: ProjectI
               </Box>
             )}
 
-            <Block title="Purpose · 개발 목적">
+            <Block title={tr('Purpose · 개발 목적', 'Purpose')}>
               <Typography sx={{ fontSize: 16, color: tokens.ink2 }}>{p.purpose}</Typography>
             </Block>
-            <Block title="Features · 구현 기능">
+            <Block title={tr('Features · 구현 기능', 'Features')}>
               <Box component="ul" sx={{ m: 0, pl: 2.25, display: 'grid', gap: 0.6, fontSize: 15.5, '& li::marker': { color: tokens.accent } }}>
                 {p.features.map((f) => (
                   <li key={f}>{f}</li>
@@ -351,7 +352,7 @@ export function ProjectDialog({ project, domains, onClose }: { project: ProjectI
               </Box>
             </Block>
             {p.domains.length > 0 && (
-              <Block title="Domains · 연결 영역">
+              <Block title={tr('Domains · 연결 영역', 'Domains')}>
                 <Typography sx={{ fontSize: 15, color: tokens.ink2 }}>
                   {p.domains.map((id) => domains.find((d) => d.id === id)?.ko ?? id).join(' · ')}
                 </Typography>

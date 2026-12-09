@@ -1,4 +1,5 @@
 import { aboutMeData } from '../data/aboutMeData'
+import { currentLang, tr } from '../i18n'
 import type { AboutMeData, ProjectItem, Skill, SkillCategory, SkillLinkStatus } from '../data/types'
 
 /**
@@ -30,12 +31,12 @@ export const TIER_KO: Record<LevelTier, string> = {
   'Not Evaluated': '미평가',
 }
 
-export const LEVEL_FILTERS: { label: string; min: number | null }[] = [
-  { label: '전체 숙련도', min: null },
+export const levelFilters = (): { label: string; min: number | null }[] => [
+  { label: tr('전체 숙련도', 'All levels'), min: null },
   { label: 'Expert (90+)', min: 90 },
-  { label: 'Advanced 이상 (80+)', min: 80 },
-  { label: 'Proficient 이상 (70+)', min: 70 },
-  { label: 'Intermediate 이상 (60+)', min: 60 },
+  { label: tr('Advanced 이상 (80+)', 'Advanced and above (80+)'), min: 80 },
+  { label: tr('Proficient 이상 (70+)', 'Proficient and above (70+)'), min: 70 },
+  { label: tr('Intermediate 이상 (60+)', 'Intermediate and above (60+)'), min: 60 },
 ]
 
 export const STATUS_LABEL: Record<Skill['status'], string> = {
@@ -57,6 +58,14 @@ export const LINK_STATUS_LABEL: Record<SkillLinkStatus, string> = {
   research: '연구 중',
   review: '검토 중',
 }
+
+/* 방문자 화면용 — 현재 언어로 */
+const STATUS_LABEL_EN: Record<Skill['status'], string> = { professional: 'Professional', research: 'Research', learning: 'Learning', interest: 'Research Interest' }
+const ASSESSMENT_LABEL_EN: Record<Skill['assessmentType'], string> = { 'self-assessed': 'Self-assessed', verified: 'Verified', 'not-evaluated': 'Not evaluated' }
+const LINK_STATUS_LABEL_EN: Record<SkillLinkStatus, string> = { applied: 'Applied', building: 'Building', research: 'Research', review: 'Reviewing' }
+export const statusLabel = (s: Skill['status']) => (currentLang() === 'en' ? STATUS_LABEL_EN : STATUS_LABEL)[s]
+export const assessmentLabel = (a: Skill['assessmentType']) => (currentLang() === 'en' ? ASSESSMENT_LABEL_EN : ASSESSMENT_LABEL)[a]
+export const linkStatusLabel = (s: SkillLinkStatus) => (currentLang() === 'en' ? LINK_STATUS_LABEL_EN : LINK_STATUS_LABEL)[s]
 
 /** 연구 관심 분야는 숙련도 스킬 목록에서 따로 다룬다 */
 const isCore = (s: Skill) => s.status !== 'interest'

@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -121,7 +122,7 @@ export default function ProfileHero() {
             <Typography sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.45, mt: 2, maxWidth: 680, color: tokens.ink }}>
               {info.tagline}
             </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2.5 }} aria-label="직무">
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2.5 }} aria-label={tr('직무', 'Roles')}>
               {info.roles.map((r, i) => (
                 <Chip
                   key={r}
@@ -142,23 +143,23 @@ export default function ProfileHero() {
 
           <Reveal delay={0.1}>
             <Box component="dl" sx={{ m: 0, mt: 4 }}>
-              <InfoRow label="학력">
+              <InfoRow label={tr('학력', 'Education')}>
                 <Bullets items={info.education} />
               </InfoRow>
-              <InfoRow label="연구 분야">
+              <InfoRow label={tr('연구 분야', 'Research areas')}>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
                   {info.researchAreas.map((a) => (
                     <Chip key={a} label={a} size="small" sx={{ bgcolor: tokens.surfaceSunken, fontFamily: tokens.mono, fontSize: 12 }} />
                   ))}
                 </Box>
               </InfoRow>
-              <InfoRow label="전문 자격">
+              <InfoRow label={tr('전문 자격', 'Credentials')}>
                 <Bullets items={info.qualifications} />
               </InfoRow>
-              <InfoRow label="소속·활동">
+              <InfoRow label={tr('소속·활동', 'Affiliations')}>
                 <Bullets items={info.affiliations} />
               </InfoRow>
-              <InfoRow label="연락처">
+              <InfoRow label={tr('연락처', 'Contact')}>
                 <ContactActions info={info} size="small" />
               </InfoRow>
             </Box>

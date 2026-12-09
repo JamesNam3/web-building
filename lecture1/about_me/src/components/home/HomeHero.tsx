@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -23,7 +24,7 @@ import RiseText from '../fx/RiseText'
 
 /** 학력 중 가장 높은 학위(박사 → 석사 → 학사)를 짧게 */
 function topDegree(education: string[]) {
-  return education.find((e) => e.includes('박사')) ?? education.find((e) => e.includes('석사')) ?? education[education.length - 1] ?? ''
+  return education.find((e) => e.includes('박사') || /ph\.?\s?d/i.test(e)) ?? education.find((e) => e.includes('석사') || /master|mba/i.test(e)) ?? education[education.length - 1] ?? ''
 }
 
 /** 프로필 패널 — Cuberto 의 검은 미디어 카드처럼 넓고 어두운 면. 값은 모두 About Me basicInfo 에서 */
@@ -35,7 +36,7 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
   ].filter((c) => c.text)
   return (
     <motion.aside
-      aria-label="프로필"
+      aria-label={tr('프로필', 'Profile')}
       data-theme="dark"
       initial={reduce ? false : { opacity: 0, y: 40, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -78,7 +79,7 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
               <Typography sx={{ fontSize: { xs: 15, md: 17 }, opacity: 0.7, mt: 0.5 }}>{info.englishName}</Typography>
             </Box>
           </Box>
-          <Box component="ul" aria-label="역할" sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+          <Box component="ul" aria-label={tr('역할', 'Roles')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
             {info.roles.map((r, i) => (
               <Box
                 component="li"
@@ -139,10 +140,11 @@ interface HeroProps {
 export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome }: HeroProps) {
   const navigate = useNavigate()
   const degree = topDegree(info.education)
-  const eyebrow = [info.name, info.roles[0], degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : ''].filter(Boolean).join(' · ')
+  const doctorate = degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : /ph\.?\s?d/i.test(degree) ? degree.replace(/,.*$/, '') : ''
+  const eyebrow = [info.name, info.roles[0], doctorate].filter(Boolean).join(' · ')
   const proof = [
-    ...metrics.filter((m) => /year/i.test(m.caption ?? '')).slice(0, 2).map((m) => ({ key: m.id, strong: m.value.trim().endsWith('+') ? `${m.value.trim().slice(0, -1)}년 이상` : `${m.value}년`, text: m.label })),
-    ...(info.qualifications[0] ? [{ key: 'q', strong: info.qualifications[0].replace(/\(.*\)$/, ''), text: '' }] : []),
+    ...metrics.filter((m) => /year/i.test(m.caption ?? '')).slice(0, 2).map((m) => ({ key: m.id, strong: m.value.trim().endsWith('+') ? tr(`${m.value.trim().slice(0, -1)}년 이상`, `${m.value.trim()} years`) : tr(`${m.value}년`, `${m.value} years`), text: m.label })),
+    ...(info.qualifications[0] ? [{ key: 'q', strong: info.qualifications[0].replace(/\s*\(.*\)$/, ''), text: '' }] : []),
   ]
   const email = info.email.trim()
   const goProjects = () => {
@@ -172,7 +174,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
         </Reveal>
         {proof.length > 0 && (
           <Reveal delay={0.4}>
-            <Box component="ul" aria-label="핵심 경력" sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: { xs: 2, md: 3.5 }, rowGap: 1 }}>
+            <Box component="ul" aria-label={tr('핵심 경력', 'Key experience')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: { xs: 2, md: 3.5 }, rowGap: 1 }}>
               {proof.map((p, i) => (
                 <Box component="li" key={p.key} sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: { xs: 15, md: 16.5 }, color: tokens.ink2, '&::before': i > 0 ? { content: '"·"', color: tokens.lineStrong, mr: 2.5, display: { xs: 'none', sm: 'inline' } } : undefined }}>
                   <Box component="strong" sx={{ fontWeight: 700, color: tokens.ink }}>{p.strong}</Box>
@@ -186,40 +188,40 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 4 }}>
             <Magnetic>
               <Button onClick={goProjects} variant="contained" size="large" endIcon={<ArrowDownwardRoundedIcon />}>
-                프로젝트 보기
+                {tr('프로젝트 보기', 'View projects')}
               </Button>
             </Magnetic>
             {isValidEmail(email) ? (
               <Magnetic>
                 <Button href={`mailto:${email}`} variant="outlined" size="large" startIcon={<MailOutlineRoundedIcon />}>
-                  연락하기
+                  {tr('연락하기', 'Contact me')}
                 </Button>
               </Magnetic>
             ) : (
               isHttpUrl(info.linkedin) && (
                 <Magnetic>
                   <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="outlined" size="large">
-                    연락하기 (LinkedIn)
+                    {tr('연락하기 (LinkedIn)', 'Contact me (LinkedIn)')}
                   </Button>
                 </Magnetic>
               )
             )}
           </Box>
           <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.muted, '&:hover': { color: tokens.ink, bgcolor: 'transparent' } }}>
-            About Me 자세히 보기
+            {tr('About Me 자세히 보기', 'More about me')}
           </Button>
           {tech.length > 0 && (
             <Box sx={{ mt: { xs: 3.5, md: 4.5 } }}>
               <Typography component="p" sx={{ fontSize: 12.5, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.muted }}>
-                주로 쓰는 기술
+                {tr('주로 쓰는 기술', 'Tools I use most')}
               </Typography>
-              <Box component="ul" aria-label="주로 쓰는 기술" sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
+              <Box component="ul" aria-label={tr('주로 쓰는 기술', 'Tools I use most')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
                 {tech.map((t) => (
                   <li key={t.id}>
                     <Box
                       component={RouterLink}
                       to={`/about?section=skills&skill=${encodeURIComponent(t.id)}`}
-                      aria-label={`${t.name} 상세 보기`}
+                      aria-label={tr(`${t.name} 상세 보기`, `View ${t.name} details`)}
                       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 40, pl: 0.5, pr: 1.75, borderRadius: 999, border: `1px solid ${tokens.line}`, color: tokens.ink, textDecoration: 'none', fontSize: 14, fontWeight: 500, transition: 'border-color .2s, background-color .2s', '&:hover': { borderColor: tokens.ink, bgcolor: tokens.surfaceSunken } }}
                     >
                       <SkillIcon icon={t.icon} name={t.name} color={tokens.ink} size={30} />

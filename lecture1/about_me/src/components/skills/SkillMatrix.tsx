@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
@@ -5,7 +6,7 @@ import Popover from '@mui/material/Popover'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import type { ProjectItem, Skill, SkillCategory, SkillLinkStatus } from '../../data/types'
-import { categoryOf, LINK_STATUS_LABEL, linkStatus } from '../../lib/skills'
+import { categoryOf, LINK_STATUS_LABEL, linkStatus, linkStatusLabel } from '../../lib/skills'
 import { tokens } from '../../theme'
 
 /** 적용 상태 표시 — 색만으로 구분하지 않도록 채움/테두리/점선 모양도 다르게 */
@@ -21,11 +22,11 @@ export function LinkStatusDot({ status, size = 12 }: { status: SkillLinkStatus; 
 
 export function MatrixLegend() {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, fontSize: 13, color: tokens.ink2 }} aria-label="적용 상태 범례">
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, fontSize: 13, color: tokens.ink2 }} aria-label={tr('적용 상태 범례', 'Status legend')}>
       {(Object.keys(LINK_STATUS_LABEL) as SkillLinkStatus[]).map((k) => (
         <Box key={k} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}>
           <LinkStatusDot status={k} />
-          {LINK_STATUS_LABEL[k]}
+          {linkStatusLabel(k)}
         </Box>
       ))}
     </Box>
@@ -45,21 +46,21 @@ export default function SkillMatrix({ skills, projects, categories, onOpenSkill,
   const [cell, setCell] = useState<{ el: HTMLElement; skill: Skill; project: ProjectItem } | null>(null)
   const rows = skills.filter((s) => s.relatedProjects.some((id) => projects.some((p) => p.id === id)))
 
-  if (!rows.length) return <Typography sx={{ color: tokens.muted, py: 4 }}>조건에 맞는 프로젝트 연결 기술이 없어요.</Typography>
+  if (!rows.length) return <Typography sx={{ color: tokens.muted, py: 4 }}>{tr('조건에 맞는 프로젝트 연결 기술이 없어요.', 'No project-linked skills match these filters.')}</Typography>
 
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2, flexWrap: 'wrap', mb: 2 }}>
         <MatrixLegend />
-        <Typography sx={{ fontSize: 12.5, color: tokens.muted }}>프로젝트 진행 상태 기준 · 칸을 누르면 적용 사례</Typography>
+        <Typography sx={{ fontSize: 12.5, color: tokens.muted }}>{tr('프로젝트 진행 상태 기준 · 칸을 누르면 적용 사례', 'Based on project status · select a cell to see the evidence')}</Typography>
       </Box>
-      <Box sx={{ overflowX: 'auto', border: `1px solid ${tokens.line}`, borderRadius: 2, bgcolor: tokens.surface }} tabIndex={0} aria-label="스킬 매트릭스 (가로 스크롤)">
+      <Box sx={{ overflowX: 'auto', border: `1px solid ${tokens.line}`, borderRadius: 2, bgcolor: tokens.surface }} tabIndex={0} aria-label={tr('스킬 매트릭스 (가로 스크롤)', 'Skill matrix (scrolls horizontally)')}>
         <Box component="table" sx={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 200 + projects.length * 112 }}>
-          <caption style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>기술별 프로젝트 적용 현황</caption>
+          <caption style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{tr('기술별 프로젝트 적용 현황', 'How each skill is used across projects')}</caption>
           <thead>
             <tr>
               <Box component="th" scope="col" sx={{ position: 'sticky', left: 0, zIndex: 2, bgcolor: tokens.surface, textAlign: 'left', p: 1.5, fontSize: 12, color: tokens.muted, fontWeight: 600, borderBottom: `1px solid ${tokens.line}`, minWidth: 180 }}>
-                기술 \ 프로젝트
+                {tr('기술 \\ 프로젝트', 'Skill \\ Project')}
               </Box>
               {projects.map((p) => (
                 <Box component="th" scope="col" key={p.id} sx={{ p: 1, borderBottom: `1px solid ${tokens.line}`, verticalAlign: 'bottom' }}>
@@ -94,13 +95,13 @@ export default function SkillMatrix({ skills, projects, categories, onOpenSkill,
                         {st ? (
                           <ButtonBase
                             onClick={(e) => setCell({ el: e.currentTarget, skill: s, project: p })}
-                            aria-label={`${s.name} — ${p.title}: ${LINK_STATUS_LABEL[st]}`}
+                            aria-label={`${s.name} — ${p.title}: ${linkStatusLabel(st)}`}
                             sx={{ width: 36, height: 36, borderRadius: '50%', '&:hover': { bgcolor: tokens.surfaceSunken } }}
                           >
                             <LinkStatusDot status={st} size={13} />
                           </ButtonBase>
                         ) : (
-                          <Box component="span" aria-label="해당 없음" sx={{ color: tokens.lineStrong, fontSize: 12 }}>
+                          <Box component="span" aria-label={tr('해당 없음', 'Not applicable')} sx={{ color: tokens.lineStrong, fontSize: 12 }}>
                             ·
                           </Box>
                         )}
@@ -126,12 +127,12 @@ export default function SkillMatrix({ skills, projects, categories, onOpenSkill,
           <>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
               <LinkStatusDot status={linkStatus(cell.skill, cell.project)} />
-              <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.ink2 }}>{LINK_STATUS_LABEL[linkStatus(cell.skill, cell.project)]}</Typography>
+              <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.ink2 }}>{linkStatusLabel(linkStatus(cell.skill, cell.project))}</Typography>
             </Box>
             <Typography sx={{ fontSize: 16, fontWeight: 700, mt: 0.75 }}>
               {cell.skill.name} × {cell.project.title}
             </Typography>
-            <Typography sx={{ fontSize: 12, color: tokens.muted, mt: 1.25 }}>이 기술의 적용 사례</Typography>
+            <Typography sx={{ fontSize: 12, color: tokens.muted, mt: 1.25 }}>{tr('이 기술의 적용 사례', 'Where this skill was used')}</Typography>
             <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.25, fontSize: 14, color: tokens.ink2, display: 'grid', gap: 0.4 }}>
               {(cell.skill.evidence.length ? cell.skill.evidence : [cell.skill.application]).map((e) => (
                 <li key={e}>{e}</li>
@@ -139,10 +140,10 @@ export default function SkillMatrix({ skills, projects, categories, onOpenSkill,
             </Box>
             <Box sx={{ display: 'flex', gap: 1, mt: 1.75 }}>
               <Button size="small" variant="outlined" onClick={() => { onOpenSkill(cell.skill.id); setCell(null) }}>
-                스킬 상세
+                {tr('스킬 상세', 'Skill details')}
               </Button>
               <Button size="small" onClick={() => { onOpenProject(cell.project.id); setCell(null) }}>
-                프로젝트 보기
+                {tr('프로젝트 보기', 'View project')}
               </Button>
             </Box>
           </>

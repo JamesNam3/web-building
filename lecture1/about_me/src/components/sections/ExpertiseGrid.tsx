@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Card from '@mui/material/Card'
@@ -51,7 +52,7 @@ export default function ExpertiseGrid({ items, projects, domains, onOpenProject 
               {related.length > 0 && (
                 <Box sx={{ mt: 'auto', pt: 2.5 }}>
                   <Typography sx={{ fontSize: 12, fontWeight: 700, color: tokens.muted, mb: 0.75, borderTop: `1px solid ${tokens.line}`, pt: 1.75 }}>
-                    적용한 연구·개발
+                    {tr('적용한 연구·개발', 'Applied in')}
                   </Typography>
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
                     {related.map((p) => (
@@ -59,7 +60,7 @@ export default function ExpertiseGrid({ items, projects, domains, onOpenProject 
                         key={p.id}
                         onClick={() => onOpenProject?.(p.id)}
                         disabled={!onOpenProject}
-                        aria-label={`${p.title} 자세히 보기`}
+                        aria-label={tr(`${p.title} 자세히 보기`, `View ${p.title} details`)}
                         sx={{
                           gap: 0.5,
                           px: 1,

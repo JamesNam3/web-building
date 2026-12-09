@@ -31,7 +31,8 @@ export const supabase: SupabaseClient | null =
     : null
 
 const TABLE = 'about_me_documents'
-const DOC_ID = 'main'
+/** 언어별 문서: 'main' = 한국어(기존), 'en' = 영문. RLS 정책은 id 와 상관없이 같다 */
+export const docIdOf = (lang: 'ko' | 'en') => (lang === 'en' ? 'en' : 'main')
 
 export interface RemoteDoc {
   data: unknown
@@ -39,7 +40,7 @@ export interface RemoteDoc {
 }
 
 /** 공개 문서를 읽는다. 아직 저장된 적이 없으면 null */
-export async function fetchRemote(): Promise<RemoteDoc | null> {
+export async function fetchRemote(DOC_ID: string): Promise<RemoteDoc | null> {
   if (!supabase) return null
   const { data, error } = await supabase.from(TABLE).select('data, updated_at').eq('id', DOC_ID).maybeSingle()
   if (error) throw new Error(`데이터를 불러오지 못했어요: ${error.message}`)
@@ -52,7 +53,7 @@ export class ConflictError extends Error {}
  * 관리자 저장. 다른 곳에서 먼저 저장했으면(updated_at 불일치) ConflictError.
  * expected 가 null 이면 아직 문서가 없다는 뜻 → insert
  */
-export async function saveRemote(payload: unknown, expected: string | null): Promise<string> {
+export async function saveRemote(DOC_ID: string, payload: unknown, expected: string | null): Promise<string> {
   if (!supabase) throw new Error('Supabase 가 설정되지 않았어요.')
   if (expected === null) {
     const { data, error } = await supabase.from(TABLE).insert({ id: DOC_ID, data: payload }).select('updated_at').single()
@@ -90,11 +91,11 @@ export async function checkIsAdmin(): Promise<boolean> {
 }
 
 /** 공개 문서가 다른 곳에서 저장되면 updated_at 을 알려 준다. 구독 해제 함수를 돌려준다 */
-export function subscribeRemote(onChange: (updatedAt: string) => void): () => void {
+export function subscribeRemote(DOC_ID: string, onChange: (updatedAt: string) => void): () => void {
   const client = supabase
   if (!client) return () => {}
   const channel = client
-    .channel('about-me-doc')
+    .channel(`about-me-doc-${DOC_ID}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: TABLE, filter: `id=eq.${DOC_ID}` }, (payload) => {
       const at = (payload.new as { updated_at?: string } | null)?.updated_at
       if (at) onChange(at)

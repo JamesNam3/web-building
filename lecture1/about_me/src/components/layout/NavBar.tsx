@@ -4,6 +4,7 @@ import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
 import Typography from '@mui/material/Typography'
 import { NavLink, useLocation } from 'react-router-dom'
+import { switchLangHref, useLang, useTr } from '../../i18n'
 import { useEffect, useState } from 'react'
 import { useAboutMe } from '../../context/AboutMeContext'
 import { tokens } from '../../theme'
@@ -17,7 +18,10 @@ const LINKS = [
 
 export default function NavBar() {
   const { data, editMode } = useAboutMe()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const lang = useLang()
+  const tr = useTr()
+  const other = lang === 'en' ? 'ko' : 'en'
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -60,17 +64,17 @@ export default function NavBar() {
           '&:focus': { top: 12 },
         }}
       >
-        본문 바로가기
+        {tr('본문 바로가기', 'Skip to content')}
       </Box>
       <Container maxWidth="lg" sx={{ height: { xs: 64, md: 80 }, display: 'flex', alignItems: 'center', gap: 2 }}>
         <Box component={NavLink} to="/" sx={{ display: 'flex', alignItems: 'center', gap: 1, color: tokens.ink, textDecoration: 'none', mr: 'auto' }}>
           <Box aria-hidden sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: tokens.accent }} />
-          <Typography sx={{ fontWeight: 600, fontSize: 21, letterSpacing: '-0.04em', textTransform: 'lowercase' }}>
+          <Typography sx={{ fontWeight: 600, fontSize: { xs: 19, md: 21 }, letterSpacing: '-0.04em', textTransform: 'lowercase', whiteSpace: 'nowrap' }}>
             {data.basicInfo.englishName || data.basicInfo.name}
           </Typography>
         </Box>
-        {editMode && <Chip label="편집 중" size="small" sx={{ bgcolor: tokens.accentSoft, fontWeight: 700, display: { xs: 'none', sm: 'flex' } }} />}
-        <Box component="nav" aria-label="주요 메뉴" sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.25, md: 1.5 } }}>
+        {editMode && <Chip label={lang === 'en' ? '편집 중 · 영문' : '편집 중'} size="small" sx={{ bgcolor: tokens.accentSoft, fontWeight: 700, display: { xs: 'none', sm: 'flex' } }} />}
+        <Box component="nav" aria-label={tr('주요 메뉴', 'Main menu')} sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.25, md: 1.5 } }}>
           {LINKS.map((l) => {
             const active = l.to === '/' ? pathname === '/' : pathname.startsWith(l.to)
             return (
@@ -81,7 +85,8 @@ export default function NavBar() {
                 aria-current={active ? 'page' : undefined}
                 sx={{
                   position: 'relative',
-                  px: 1.5,
+                  px: { xs: 1, md: 1.5 },
+                  whiteSpace: 'nowrap',
                   py: 1,
                   fontSize: { xs: 15, md: 17 },
                   fontWeight: 500,
@@ -110,6 +115,33 @@ export default function NavBar() {
               </Box>
             )
           })}
+          <Box
+            component="a"
+            href={switchLangHref(other, pathname, search)}
+            hrefLang={other}
+            lang={other}
+            aria-label={other === 'en' ? 'English version' : '한국어 버전'}
+            title={other === 'en' ? 'English version' : '한국어 버전'}
+            sx={{
+              ml: { xs: 0.25, md: 0.5 },
+              px: { xs: 1, md: 1.25 },
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+              py: 0.5,
+              fontSize: { xs: 13, md: 14 },
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+              color: tokens.ink,
+              textDecoration: 'none',
+              border: `1px solid ${tokens.lineStrong}`,
+              borderRadius: 999,
+              transition: 'background-color .2s, color .2s',
+              '&:hover': { bgcolor: tokens.ink, color: tokens.bg },
+            }}
+          >
+            <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{other === 'en' ? 'English' : '한국어'}</Box>
+            <Box component="span" aria-hidden sx={{ display: { xs: 'inline', sm: 'none' } }}>{other === 'en' ? 'EN' : 'KO'}</Box>
+          </Box>
           {isValidEmail(data.basicInfo.email) && (
             <Magnetic strength={0.2}>
               <Button href={`mailto:${data.basicInfo.email}`} variant="contained" sx={{ ml: 1, display: { xs: 'none', sm: 'inline-flex' }, px: 3, py: 1.25, fontSize: 16, fontWeight: 600 }}>

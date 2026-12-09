@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { lazy, Suspense } from 'react'
@@ -30,7 +31,7 @@ export default function SectionBody({ section, data, onOpenProject, highlight }:
       {section.kind === 'projects' && <ProjectGrid items={editMode ? section.items : section.items.filter((p) => p.isPublished !== false)} onOpen={onOpenProject} />}
       {section.kind === 'growth' && <GrowthSteps items={section.items} />}
       {section.kind === 'skills' && (
-        <Suspense fallback={<Typography sx={{ color: 'text.secondary', py: 6 }}>스킬 정보를 불러오는 중…</Typography>}>
+        <Suspense fallback={<Typography sx={{ color: 'text.secondary', py: 6 }}>{tr('스킬 정보를 불러오는 중…', 'Loading skills…')}</Typography>}>
           <SkillsSection data={data} onOpenProject={onOpenProject} />
         </Suspense>
       )}

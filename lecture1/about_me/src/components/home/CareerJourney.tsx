@@ -1,3 +1,5 @@
+import { projectStatusLabel } from '../../i18n'
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import ButtonBase from '@mui/material/ButtonBase'
 import Chip from '@mui/material/Chip'
@@ -31,7 +33,7 @@ export default memo(function CareerJourney({ items, projects, onOpenProject }: P
     <Box>
       <Box
         component="ol"
-        aria-label="전문성 발전 경로"
+        aria-label={tr('전문성 발전 경로', 'Career path')}
         sx={{
           listStyle: 'none',
           m: 0,
@@ -57,7 +59,7 @@ export default memo(function CareerJourney({ items, projects, onOpenProject }: P
                 onFocus={() => setActive(i)}
                 onClick={() => setActive(i)}
                 aria-pressed={on}
-                aria-label={`${i + 1}단계 ${it.label}: ${it.title}`}
+                aria-label={tr(`${i + 1}단계 ${it.label}: ${it.title}`, `Step ${i + 1} ${it.label}: ${it.title}`)}
                 sx={{
                   width: '100%',
                   display: 'flex',
@@ -139,7 +141,7 @@ export default memo(function CareerJourney({ items, projects, onOpenProject }: P
                 )}
               </Box>
               <Box sx={{ minWidth: 0, borderLeft: { md: `1px solid ${tokens.line}` }, pl: { md: 4 } }}>
-                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>관련 연구·개발 활동</Typography>
+                <Typography sx={{ fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>{tr('관련 연구·개발 활동', 'Related research & development')}</Typography>
                 {related.length ? (
                   <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, mt: 1, display: 'grid', gap: 0.75 }}>
                     {related.map((p) => (
@@ -150,7 +152,7 @@ export default memo(function CareerJourney({ items, projects, onOpenProject }: P
                         >
                           <Box sx={{ minWidth: 0 }}>
                             <Typography sx={{ fontSize: 14.5, fontWeight: 700 }}>{p.title}</Typography>
-                            <Typography sx={{ fontSize: 12, color: tokens.muted }}>{p.status}</Typography>
+                            <Typography sx={{ fontSize: 12, color: tokens.muted }}>{projectStatusLabel(p.status)}</Typography>
                           </Box>
                           <NorthEastRoundedIcon sx={{ fontSize: 16, color: tokens.muted }} />
                         </ButtonBase>
@@ -158,7 +160,7 @@ export default memo(function CareerJourney({ items, projects, onOpenProject }: P
                     ))}
                   </Box>
                 ) : (
-                  <Typography sx={{ fontSize: 14, color: tokens.muted, mt: 1 }}>학력·기반 지식 단계예요. 이후 단계의 연구와 개발로 이어집니다.</Typography>
+                  <Typography sx={{ fontSize: 14, color: tokens.muted, mt: 1 }}>{tr('학력·기반 지식 단계예요. 이후 단계의 연구와 개발로 이어집니다.', 'A foundation stage in education. It leads into the research and development that follow.')}</Typography>
                 )}
               </Box>
             </Box>

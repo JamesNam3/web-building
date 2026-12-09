@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -130,11 +131,11 @@ export default function HomePage() {
                 split
                 index={n}
                 eyebrow={s.heading}
-                title={s.kind === 'growth' && showResearch ? `연구 관심 분야와 ${s.title}` : s.title}
+                title={s.kind === 'growth' && showResearch ? tr(`연구 관심 분야와 ${s.title}`, `Research Interests & ${s.title}`) : s.title}
                 action={
                   showMore ? (
                     <Button component={RouterLink} to={`/about?section=${encodeURIComponent(s.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ color: 'inherit', px: 0, fontSize: 16, fontWeight: 500 }}>
-                      더 알아보기
+                      {tr('더 알아보기', 'Learn more')}
                     </Button>
                   ) : undefined
                 }
@@ -164,8 +165,8 @@ export default function HomePage() {
       })}
 
       {researchAlone && (
-        <Container maxWidth="lg" component="section" aria-label="연구 관심 분야" sx={{ mt: { xs: 10, md: 14 } }}>
-          <SectionHeader split index={n + 1} eyebrow="Research" title="연구 분야와 관심 분야" />
+        <Container maxWidth="lg" component="section" aria-label={tr('연구 관심 분야', 'Research interests')} sx={{ mt: { xs: 10, md: 14 } }}>
+          <SectionHeader split index={n + 1} eyebrow="Research" title={tr('연구 분야와 관심 분야', 'Research Areas & Interests')} />
           <ResearchGrowth current={data.basicInfo.researchAreas} interests={home.researchInterests} growth={null} />
         </Container>
       )}
@@ -176,7 +177,7 @@ export default function HomePage() {
             Let’s talk
           </Typography>
           <Typography id="cta-title" component="h2" sx={{ fontSize: { xs: 38, sm: 56, md: 88 }, fontWeight: 600, letterSpacing: '-0.055em', lineHeight: 1.05, mt: 2.5, maxWidth: 1000, textWrap: 'balance' }}>
-            <RiseText text="기업의 문제를 AI로 풀 방법, 함께 이야기해요." />
+            <RiseText text={tr('기업의 문제를 AI로 풀 방법, 함께 이야기해요.', 'Let’s talk about solving your business problems with AI.')} />
           </Typography>
           <Box
             sx={{

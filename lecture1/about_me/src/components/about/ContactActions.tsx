@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
@@ -22,9 +23,9 @@ export default function ContactActions({ info, size = 'medium' }: { info: BasicI
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(email)
-      setToast('이메일 주소를 복사했어요')
+      setToast(tr('이메일 주소를 복사했어요', 'Email address copied'))
     } catch {
-      setToast('복사하지 못했어요. 주소를 직접 선택해 주세요')
+      setToast(tr('복사하지 못했어요. 주소를 직접 선택해 주세요', 'Could not copy. Please select the address manually'))
     }
   }
 
@@ -40,16 +41,16 @@ export default function ContactActions({ info, size = 'medium' }: { info: BasicI
           >
             {email}
           </Button>
-          <Tooltip title="주소 복사">
-            <IconButton aria-label="이메일 주소 복사" onClick={copy} size="small" sx={{ borderLeft: `1px solid ${tokens.line}`, borderRadius: '0 999px 999px 0', pl: 1.25, pr: 1.75, alignSelf: 'stretch' }}>
+          <Tooltip title={tr('주소 복사', 'Copy address')}>
+            <IconButton aria-label={tr('이메일 주소 복사', 'Copy email address')} onClick={copy} size="small" sx={{ borderLeft: `1px solid ${tokens.line}`, borderRadius: '0 999px 999px 0', pl: 1.25, pr: 1.75, alignSelf: 'stretch' }}>
               <ContentCopyRoundedIcon sx={{ fontSize: 17 }} />
             </IconButton>
           </Tooltip>
         </Box>
       ) : (
-        <Tooltip title="이메일 도메인은 곧 공개됩니다. 지금은 LinkedIn으로 연락해 주세요.">
+        <Tooltip title={tr('이메일 도메인은 곧 공개됩니다. 지금은 LinkedIn으로 연락해 주세요.', 'The email domain will be published soon. Please reach out on LinkedIn for now.')}>
           {/* 비활성 버튼에도 Tooltip 이 뜨도록 span 으로 감싼다 */}
-          <span tabIndex={0} aria-label="이메일 주소 준비 중">
+          <span tabIndex={0} aria-label={tr('이메일 주소 준비 중', 'Email address coming soon')}>
             <Button
               disabled
               size={size}
@@ -57,7 +58,7 @@ export default function ContactActions({ info, size = 'medium' }: { info: BasicI
               startIcon={<MailOutlineRoundedIcon />}
               sx={{ fontFamily: tokens.mono, fontWeight: 500, fontSize: 14 }}
             >
-              {info.emailUser}@ · 준비 중
+              {info.emailUser}@ · {tr('준비 중', 'coming soon')}
             </Button>
           </span>
         </Tooltip>

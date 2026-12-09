@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -70,8 +71,8 @@ export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, o
                     component="button"
                     type="button"
                     onClick={() => onOpenImages(p.id)}
-                    aria-label={`${p.title} 화면 ${p.images.length}장 크게 보기`}
-                    data-cursor="확대"
+                    aria-label={tr(`${p.title} 화면 ${p.images.length}장 크게 보기`, `View ${p.images.length} ${p.title} screens`)}
+                    data-cursor={tr('확대', 'Zoom')}
                     sx={{ position: 'relative', p: 0, border: 0, borderRadius: 3, overflow: 'hidden', cursor: 'zoom-in', bgcolor: tokens.surfaceSunken, '&:hover img': { transform: 'scale(1.04)' } }}
                   >
                     <Box component="img" src={cover.src} alt="" loading="lazy" decoding="async" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
@@ -86,7 +87,7 @@ export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, o
                   <StatusChip status={p.status} />
                   {!cover && (
                     <Typography sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 12, color: 'rgba(255,255,255,0.62)' }}>
-                      <ImageOutlinedIcon sx={{ fontSize: 15 }} /> 화면 이미지 준비 중
+                      <ImageOutlinedIcon sx={{ fontSize: 15 }} /> {tr('화면 이미지 준비 중', 'Screenshots coming soon')}
                     </Typography>
                   )}
                 </Box>
@@ -97,14 +98,14 @@ export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, o
                   {p.subtitle}
                 </Typography>
                 <Typography sx={{ fontSize: 16, color: 'rgba(255,255,255,0.88)', mt: 1.5, lineHeight: 1.65 }}>{p.summary}</Typography>
-                <Box component="ul" aria-label="핵심 기능" sx={{ m: 0, mt: 1.5, pl: 2.25, display: 'grid', gap: 0.4, fontSize: 14, color: 'rgba(255,255,255,0.62)', '& li::marker': { color: tokens.accent } }}>
+                <Box component="ul" aria-label={tr('핵심 기능', 'Key features')} sx={{ m: 0, mt: 1.5, pl: 2.25, display: 'grid', gap: 0.4, fontSize: 14, color: 'rgba(255,255,255,0.62)', '& li::marker': { color: tokens.accent } }}>
                   {p.features.slice(0, 3).map((f) => (
                     <li key={f}>{f}</li>
                   ))}
                 </Box>
                 {skills.length > 0 && (
                   <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.62)', mt: 1.75 }}>
-                    관련 역량 · <Box component="span" sx={{ color: 'rgba(255,255,255,0.88)', fontWeight: 600 }}>{skills.map((s) => s.name).join(', ')}</Box>
+                    {tr('관련 역량', 'Related skills')} · <Box component="span" sx={{ color: 'rgba(255,255,255,0.88)', fontWeight: 600 }}>{skills.map((s) => s.name).join(', ')}</Box>
                   </Typography>
                 )}
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1.5 }}>
@@ -113,8 +114,8 @@ export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, o
                   ))}
                 </Box>
                 <Box sx={{ mt: 'auto', pt: 2 }}>
-                  <ButtonBase onClick={() => onOpen(p.id)} aria-label={`${p.title} 상세 보기`} sx={{ gap: 1.25, fontSize: 16, fontWeight: 500, color: '#fff', borderRadius: 999, '&:hover .arrow': { transform: 'rotate(45deg)' } }}>
-                    상세 보기
+                  <ButtonBase onClick={() => onOpen(p.id)} aria-label={tr(`${p.title} 상세 보기`, `View ${p.title} details`)} sx={{ gap: 1.25, fontSize: 16, fontWeight: 500, color: '#fff', borderRadius: 999, '&:hover .arrow': { transform: 'rotate(45deg)' } }}>
+                    {tr('상세 보기', 'View details')}
                     <Box className="arrow" aria-hidden sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', color: tokens.ink, display: 'grid', placeItems: 'center', transition: 'transform .3s' }}>
                       <NorthEastRoundedIcon sx={{ fontSize: 17 }} />
                     </Box>
@@ -129,7 +130,7 @@ export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, o
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 6, md: 9 } }}>
           <Magnetic>
             <Button component={RouterLink} to="/about?section=projects" variant="outlined" size="large" sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.32)', px: { xs: 4, md: 6 }, py: { xs: 1.75, md: 2.5 }, fontSize: { xs: 17, md: 22 }, fontWeight: 500, '&:hover': { borderColor: '#fff', bgcolor: '#fff', color: tokens.ink } }}>
-              전체 프로젝트 보기 ({total})
+              {tr('전체 프로젝트 보기', 'View all projects')} ({total})
             </Button>
           </Magnetic>
         </Box>

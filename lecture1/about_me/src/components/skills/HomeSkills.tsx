@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { useNavigate } from 'react-router-dom'
@@ -12,7 +13,7 @@ export default function HomeSkills({ data, onOpenProject }: { data: AboutMeData;
   const navigate = useNavigate()
   const skills = getHomeSkills(undefined, data)
   const projects = projectsOf(data)
-  if (!skills.length) return <Typography sx={{ color: tokens.muted }}>홈에 표시할 스킬이 없어요.</Typography>
+  if (!skills.length) return <Typography sx={{ color: tokens.muted }}>{tr('홈에 표시할 스킬이 없어요.', 'No skills to show on Home.')}</Typography>
   return (
     <>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0,1fr))', lg: 'repeat(3, minmax(0,1fr))' }, gap: 2 }}>
@@ -29,7 +30,7 @@ export default function HomeSkills({ data, onOpenProject }: { data: AboutMeData;
           </Reveal>
         ))}
       </Box>
-      <Typography sx={{ fontSize: 12.5, color: tokens.muted, mt: 2 }}>숙련도는 공인 평가가 아닌 자기평가 지표입니다.</Typography>
+      <Typography sx={{ fontSize: 12.5, color: tokens.muted, mt: 2 }}>{tr('숙련도는 공인 평가가 아닌 자기평가 지표입니다.', 'Proficiency is self-assessed, not a certified evaluation.')}</Typography>
     </>
   )
 }

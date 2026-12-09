@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { aboutMeData } from '../data/aboutMeData'
 import type { AboutMeData } from '../data/types'
 import { validatePortfolio } from '../lib/portfolio'
 import { pruneProjectLinks } from '../lib/skills'
-import { cacheStored, coerceAboutMe, loadStored, parseAboutMeJson, saveStored } from '../lib/storage'
+import { cacheStored, coerceAboutMe, defaultsOf, loadStored, parseAboutMeJson, saveStored } from '../lib/storage'
+import type { Lang } from '../i18n'
 import { DATA_VERSION } from '../data/aboutMeData'
-import { checkIsAdmin, ConflictError, fetchRemote, saveRemote, subscribeRemote, supabase } from '../lib/supabase'
+import { checkIsAdmin, ConflictError, docIdOf, fetchRemote, saveRemote, subscribeRemote, supabase } from '../lib/supabase'
 
 /**
  * About Me 와 Home 이 함께 쓰는 단일 데이터 저장소.
@@ -69,10 +69,13 @@ function readEditFlag(search: string) {
   return sessionStorage.getItem(EDIT_FLAG) === '1'
 }
 
-export function AboutMeProvider({ children }: { children: ReactNode }) {
+/** lang 별로 데이터(서버 문서·브라우저 캐시·기본값)가 따로다. 언어가 바뀌면 main.tsx 에서 Provider 를 새로 만든다 */
+export function AboutMeProvider({ lang = 'ko', children }: { lang?: Lang; children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
-  const [initial] = useState(() => loadStored())
+  const [aboutMeData] = useState(() => defaultsOf(lang))
+  const [docId] = useState(() => docIdOf(lang))
+  const [initial] = useState(() => loadStored(lang))
   const [saved, setSaved] = useState<AboutMeData>(initial?.data ?? aboutMeData)
   const [draft, setDraft] = useState<AboutMeData>(initial?.data ?? aboutMeData)
   const [savedAt, setSavedAt] = useState<string | null>(initial?.savedAt ?? null)
@@ -104,19 +107,19 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
     if (backend !== 'supabase') return
     setSync('loading')
     try {
-      const doc = await fetchRemote()
+      const doc = await fetchRemote(docId)
       remoteVersion.current = doc?.updatedAt ?? null
       setRemoteMissing(!doc)
       const rawVersion = (doc?.data as { version?: unknown } | null | undefined)?.version
       setRemoteOutdated(!!doc && (typeof rawVersion !== 'number' || rawVersion < DATA_VERSION))
       if (doc) {
-        const remote = coerceAboutMe(doc.data)
+        const remote = coerceAboutMe(doc.data, lang)
         if (!remote) throw new Error('서버 데이터 형식이 올바르지 않아요.')
         setSaved(remote)
         // 편집 중인 내용이 없을 때만 draft 도 교체 (작업 중인 변경을 덮지 않도록)
         if (!dirtyRef.current) setDraft(remote)
         setSavedAt(doc.updatedAt)
-        cacheStored(remote, doc.updatedAt)
+        cacheStored(remote, doc.updatedAt, lang)
         if (!dirtyRef.current) setRemoteChanged(false)
       }
       setSyncError('')
@@ -125,7 +128,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       setSyncError(e instanceof Error ? e.message : '데이터를 불러오지 못했어요.')
       setSync('error')
     }
-  }, [])
+  }, [docId, lang])
 
   useEffect(() => {
     void reloadRemote()
@@ -140,7 +143,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       if (dirtyRef.current) setRemoteChanged(true) // 편집 중인 내용은 덮지 않고 알림만
       else void reloadRemote()
     }
-    const unsubscribe = subscribeRemote(onRemote)
+    const unsubscribe = subscribeRemote(docId, onRemote)
     let last = Date.now()
     const onVisible = () => {
       if (document.visibilityState !== 'visible' || Date.now() - last < 60_000) return
@@ -152,7 +155,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       unsubscribe()
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [reloadRemote])
+  }, [reloadRemote, docId])
 
   // ── 로그인 상태와 관리자 여부 ──
   useEffect(() => {
@@ -195,7 +198,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
     if (problems.length) throw new Error(`저장 전에 확인해 주세요: ${problems.join(' ')}`)
     if (backend === 'supabase') {
       try {
-        const at = await saveRemote(next, remoteVersion.current)
+        const at = await saveRemote(docId, next, remoteVersion.current)
         remoteVersion.current = at
         setRemoteMissing(false)
         setRemoteOutdated(false)
@@ -203,7 +206,7 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
         setSaved(next)
         setDraft(next)
         setSavedAt(at)
-        cacheStored(next, at)
+        cacheStored(next, at, lang)
       } catch (e) {
         if (e instanceof ConflictError)
           throw new Error(`${e.message} 지금 내용을 JSON으로 내보내 두고, 새로고침해서 최신 내용을 확인한 뒤 다시 반영해 주세요.`)
@@ -211,15 +214,15 @@ export function AboutMeProvider({ children }: { children: ReactNode }) {
       }
       return
     }
-    const payload = saveStored(next)
+    const payload = saveStored(next, lang)
     setSaved(next)
     setDraft(next)
     setSavedAt(payload.savedAt)
-  }, [draft])
+  }, [draft, docId, lang])
 
   const discard = useCallback(() => setDraft(saved), [saved])
-  const resetToDefaults = useCallback(() => setDraft(aboutMeData), [])
-  const importJson = useCallback((text: string) => setDraft(parseAboutMeJson(text)), [])
+  const resetToDefaults = useCallback(() => setDraft(aboutMeData), [aboutMeData])
+  const importJson = useCallback((text: string) => setDraft(parseAboutMeJson(text, lang)), [lang])
   const exportJson = useCallback(() => JSON.stringify({ savedAt: new Date().toISOString(), data: draft }, null, 2), [draft])
 
   const setEditParam = useCallback(

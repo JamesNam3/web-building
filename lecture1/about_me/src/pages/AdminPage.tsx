@@ -8,11 +8,13 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAboutMe } from '../context/AboutMeContext'
 import { tokens } from '../theme'
+import { useLang } from '../i18n'
 
 /** 관리자 로그인 (#/admin). 메뉴에는 노출하지 않는다 */
 export default function AdminPage() {
   const { backend, session, isAdmin, authReady, signIn, signOut, enterEditMode } = useAboutMe()
   const navigate = useNavigate()
+  const lang = useLang()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -44,8 +46,19 @@ export default function AdminPage() {
         Admin
       </Typography>
       <Typography component="h1" sx={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.03em', mt: 1 }}>
-        관리자 로그인
+        관리자 로그인{lang === 'en' ? ' · 영문' : ''}
       </Typography>
+      <Alert severity={lang === 'en' ? 'warning' : 'info'} sx={{ mt: 2 }}>
+        {lang === 'en' ? (
+          <>
+            <b>영문 버전(#/en)</b> 데이터를 편집합니다. 한국어 버전과 따로 저장돼요. 한국어 버전은 <a href="#/admin">#/admin</a> 에서 편집하세요.
+          </>
+        ) : (
+          <>
+            <b>한국어 버전</b> 데이터를 편집합니다. 영문 버전은 <a href="#/en/admin">#/en/admin</a> 에서 따로 편집해요.
+          </>
+        )}
+      </Alert>
 
       {backend === 'local' ? (
         <Alert severity="info" sx={{ mt: 3 }}>
@@ -60,7 +73,7 @@ export default function AdminPage() {
         <Box sx={{ mt: 3, display: 'grid', gap: 1.5 }}>
           <Alert severity="success">{session.user.email} 계정으로 로그인되어 있어요.</Alert>
           <Button variant="contained" onClick={goEdit}>
-            About Me 편집하기
+            {lang === 'en' ? '영문 About Me 편집하기' : 'About Me 편집하기'}
           </Button>
           <Button color="inherit" onClick={() => void signOut()}>
             로그아웃

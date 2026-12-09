@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -29,7 +30,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAboutMe } from '../../context/AboutMeContext'
 import type { AboutMeData, Skill } from '../../data/types'
-import { categoryOf, getResearchInterests, LEVEL_FILTERS, projectsOf, removeSkill, sortSkills, type SkillSort } from '../../lib/skills'
+import { categoryOf, getResearchInterests, levelFilters, projectsOf, removeSkill, sortSkills, type SkillSort } from '../../lib/skills'
 import { tokens } from '../../theme'
 import SkillForm from '../edit/SkillForm'
 import SkillManager from '../edit/SkillManager'
@@ -42,11 +43,11 @@ import SkillNetwork from './SkillNetwork'
 type View = 'card' | 'list' | 'network' | 'matrix'
 const PAGE = 9
 
-const SORTS: { value: SkillSort; label: string }[] = [
-  { value: 'featured', label: '대표 스킬 우선' },
-  { value: 'custom', label: '사용자 지정 순서' },
-  { value: 'level', label: '숙련도 높은 순' },
-  { value: 'name', label: '이름순' },
+const sorts = (): { value: SkillSort; label: string }[] => [
+  { value: 'featured', label: tr('대표 스킬 우선', 'Featured first') },
+  { value: 'custom', label: tr('사용자 지정 순서', 'Custom order') },
+  { value: 'level', label: tr('숙련도 높은 순', 'Highest proficiency') },
+  { value: 'name', label: tr('이름순', 'Name') },
 ]
 
 const TIER_GUIDE = [
@@ -144,30 +145,30 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
 
   const extraFilters = (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
-      <TextField select size="small" label="숙련도" value={minLevel ?? ''} onChange={(e) => setMinLevel(e.target.value === '' ? null : Number(e.target.value))} sx={{ minWidth: 170 }}>
-        {LEVEL_FILTERS.map((f) => (
+      <TextField select size="small" label={tr('숙련도', 'Proficiency')} value={minLevel ?? ''} onChange={(e) => setMinLevel(e.target.value === '' ? null : Number(e.target.value))} sx={{ minWidth: 170 }}>
+        {levelFilters().map((f) => (
           <MenuItem key={f.label} value={f.min ?? ''}>
             {f.label}
           </MenuItem>
         ))}
       </TextField>
-      <TextField select size="small" label="관련 프로젝트" value={project} onChange={(e) => setProject(e.target.value)} sx={{ minWidth: 170 }}>
-        <MenuItem value="all">전체 프로젝트</MenuItem>
+      <TextField select size="small" label={tr('관련 프로젝트', 'Related project')} value={project} onChange={(e) => setProject(e.target.value)} sx={{ minWidth: 170 }}>
+        <MenuItem value="all">{tr('전체 프로젝트', 'All projects')}</MenuItem>
         {projects.map((p) => (
           <MenuItem key={p.id} value={p.id}>
             {p.title}
           </MenuItem>
         ))}
       </TextField>
-      <TextField select size="small" label="정렬" value={sort} onChange={(e) => setSort(e.target.value as SkillSort)} sx={{ minWidth: 150 }}>
-        {SORTS.map((s) => (
+      <TextField select size="small" label={tr('정렬', 'Sort')} value={sort} onChange={(e) => setSort(e.target.value as SkillSort)} sx={{ minWidth: 150 }}>
+        {sorts().map((s) => (
           <MenuItem key={s.value} value={s.value}>
             {s.label}
           </MenuItem>
         ))}
       </TextField>
-      <Chip label="대표 스킬만" onClick={() => setFeaturedOnly((v) => !v)} variant={featuredOnly ? 'filled' : 'outlined'} aria-pressed={featuredOnly} sx={featuredOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
-      <Chip label="연구 분야만" onClick={() => setResearchOnly((v) => !v)} variant={researchOnly ? 'filled' : 'outlined'} aria-pressed={researchOnly} sx={researchOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
+      <Chip label={tr('대표 스킬만', 'Featured only')} onClick={() => setFeaturedOnly((v) => !v)} variant={featuredOnly ? 'filled' : 'outlined'} aria-pressed={featuredOnly} sx={featuredOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
+      <Chip label={tr('연구 분야만', 'Research only')} onClick={() => setResearchOnly((v) => !v)} variant={researchOnly ? 'filled' : 'outlined'} aria-pressed={researchOnly} sx={researchOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
     </Box>
   )
 
@@ -178,7 +179,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
         <Tooltip
           title={
             <Box>
-              <Box component="strong">숙련도 기준 (자기평가)</Box>
+              <Box component="strong">{tr('숙련도 기준 (자기평가)', 'Proficiency scale (self-assessed)')}</Box>
               {TIER_GUIDE.map(([r, t]) => (
                 <Box key={t} sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, fontFamily: tokens.mono, fontSize: 12 }}>
                   <span>{r}</span>
@@ -190,7 +191,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
         >
           <Box tabIndex={0} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.6, borderRadius: 1.5, bgcolor: tokens.sageSoft, color: tokens.sageInk, fontSize: 13, fontWeight: 600, cursor: 'help' }}>
             <InfoOutlinedIcon sx={{ fontSize: 16 }} />
-            숙련도는 공인 평가가 아닌 자기평가 지표예요
+            {tr('숙련도는 공인 평가가 아닌 자기평가 지표예요', 'Proficiency is self-assessed, not certified')}
           </Box>
         </Tooltip>
         {editMode && (
@@ -210,18 +211,18 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
           <TextField
             size="small"
-            placeholder="기술명·활용 분야 검색"
+            placeholder={tr('기술명·활용 분야 검색', 'Search skills or applications')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             slotProps={{
               input: { startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment> },
-              htmlInput: { 'aria-label': '스킬 검색' },
+              htmlInput: { 'aria-label': tr('스킬 검색', 'Search skills') },
             }}
             sx={{ flex: 1, minWidth: 200, '& .MuiOutlinedInput-root': { bgcolor: tokens.surface } }}
           />
           {tablet && view !== 'network' && (
             <Button size="small" variant="outlined" startIcon={<TuneRoundedIcon />} onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen}>
-              필터{activeFilters ? ` ${activeFilters}` : ''}
+              {tr('필터', 'Filters')}{activeFilters ? ` ${activeFilters}` : ''}
             </Button>
           )}
           <ToggleButtonGroup
@@ -229,31 +230,31 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
             exclusive
             value={view}
             onChange={(_, v: View | null) => v && setView(v)}
-            aria-label="보기 방식"
+            aria-label={tr('보기 방식', 'View')}
             sx={{ '& .MuiToggleButton-root': { px: 1.25, gap: 0.5, textTransform: 'none', fontWeight: 600 }, '& .Mui-selected': { bgcolor: `${tokens.ink} !important`, color: `${tokens.bg} !important` } }}
           >
-            <ToggleButton value="card" aria-label="카드형">
+            <ToggleButton value="card" aria-label={tr('카드형', 'Cards')}>
               <GridViewRoundedIcon fontSize="small" />
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>카드</Box>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{tr('카드', 'Cards')}</Box>
             </ToggleButton>
-            <ToggleButton value="list" aria-label="목록형">
+            <ToggleButton value="list" aria-label={tr('목록형', 'List')}>
               <ViewListRoundedIcon fontSize="small" />
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>목록</Box>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{tr('목록', 'List')}</Box>
             </ToggleButton>
-            <ToggleButton value="network" aria-label="네트워크형">
+            <ToggleButton value="network" aria-label={tr('네트워크형', 'Network')}>
               <HubOutlinedIcon fontSize="small" />
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>네트워크</Box>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{tr('네트워크', 'Network')}</Box>
             </ToggleButton>
-            <ToggleButton value="matrix" aria-label="매트릭스">
+            <ToggleButton value="matrix" aria-label={tr('매트릭스', 'Matrix')}>
               <TableChartOutlinedIcon fontSize="small" />
-              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>매트릭스</Box>
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{tr('매트릭스', 'Matrix')}</Box>
             </ToggleButton>
           </ToggleButtonGroup>
         </Box>
 
         {view !== 'network' && (
-          <Box role="group" aria-label="카테고리" sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: 'thin' }}>
-            {[{ id: 'all', ko: '전체', color: tokens.ink }, ...usedCategories].map((c) => {
+          <Box role="group" aria-label={tr('카테고리', 'Categories')} sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: 'thin' }}>
+            {[{ id: 'all', ko: tr('전체', 'All'), color: tokens.ink }, ...usedCategories].map((c) => {
               const on = category === c.id
               const n = c.id === 'all' ? core.length : core.filter((s) => s.category === c.id).length
               return (
@@ -287,7 +288,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
           </Typography>
           {(query || category !== 'all' || activeFilters > 0 || sort !== 'featured') && (
             <Button size="small" color="inherit" onClick={reset}>
-              조건 초기화
+              {tr('조건 초기화', 'Clear filters')}
             </Button>
           )}
         </Box>
@@ -332,12 +333,12 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
           {view === 'matrix' && <SkillMatrix skills={filtered} projects={projects} categories={data.skillCategories} onOpenSkill={setOpenSkill} onOpenProject={onOpenProject} />}
 
           {(view === 'card' || view === 'list') && filtered.length === 0 && (
-            <Typography sx={{ color: tokens.muted, py: 6, textAlign: 'center' }}>조건에 맞는 기술이 없어요.</Typography>
+            <Typography sx={{ color: tokens.muted, py: 6, textAlign: 'center' }}>{tr('조건에 맞는 기술이 없어요.', 'No skills match these filters.')}</Typography>
           )}
           {(view === 'card' || view === 'list') && filtered.length > limit && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
               <Button variant="outlined" onClick={() => setLimit((n) => n + PAGE * 2)}>
-                더 보기 <Box component="span" className="mono" sx={{ ml: 0.75, color: tokens.muted }}>+{filtered.length - limit}</Box>
+                {tr('더 보기', 'Show more')} <Box component="span" className="mono" sx={{ ml: 0.75, color: tokens.muted }}>+{filtered.length - limit}</Box>
               </Button>
             </Box>
           )}
@@ -351,10 +352,10 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
             Research Interests
           </Typography>
           <Typography id="research-interests-title" component="h4" sx={{ fontSize: { xs: 21, md: 24 }, fontWeight: 700, letterSpacing: '-0.025em', mt: 0.75 }}>
-            앞으로 연구하고 싶은 분야
+            {tr('앞으로 연구하고 싶은 분야', 'What I want to research next')}
           </Typography>
           <Typography sx={{ fontSize: 14.5, color: tokens.muted, mt: 0.75, maxWidth: 640 }}>
-            현재 숙련도와 별개인 관심 분야입니다. 검증되지 않은 수준이나 연구 성과는 표시하지 않습니다.
+            {tr('현재 숙련도와 별개인 관심 분야입니다. 검증되지 않은 수준이나 연구 성과는 표시하지 않습니다.', 'These are interests, separate from current proficiency. No unverified levels or research results are shown.')}
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2.5 }}>
             {interests.map((s) => (

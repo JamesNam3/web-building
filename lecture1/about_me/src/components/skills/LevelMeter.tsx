@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import { motion, useInView, useReducedMotion } from 'motion/react'
@@ -32,7 +33,7 @@ export default function LevelMeter({ level, display, color = tokens.sage, compac
       <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 1, mb: 0.75 }}>
         {showTier ? (
           <Typography component="span" sx={{ fontSize: compact ? 12 : 12.5, fontWeight: 700, color: evaluated ? tokens.sageInk : tokens.muted, letterSpacing: '0.01em' }}>
-            {level === null && composite > 0 ? `Composite · 세부 기술 ${composite}개` : tier}
+            {level === null && composite > 0 ? tr(`Composite · 세부 기술 ${composite}개`, `Composite · ${composite} skills`) : tier}
           </Typography>
         ) : (
           <span />
@@ -45,7 +46,7 @@ export default function LevelMeter({ level, display, color = tokens.sage, compac
       </Box>
       <Box
         role={evaluated ? 'meter' : undefined}
-        aria-label={evaluated ? `자기평가 숙련도 ${level}%, ${tier}` : composite > 0 ? '종합 역량, 수치 없음' : '숙련도 미평가'}
+        aria-label={evaluated ? tr(`자기평가 숙련도 ${level}%, ${tier}`, `Self-assessed proficiency ${level}%, ${tier}`) : composite > 0 ? tr('종합 역량, 수치 없음', 'Composite skill, no score') : tr('숙련도 미평가', 'Not evaluated')}
         aria-valuenow={evaluated ? (level ?? 0) : undefined}
         aria-valuemin={evaluated ? 0 : undefined}
         aria-valuemax={evaluated ? 100 : undefined}

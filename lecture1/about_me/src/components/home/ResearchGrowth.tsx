@@ -1,3 +1,4 @@
+import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
@@ -56,16 +57,16 @@ export default memo(function ResearchGrowth({ current, interests, growth }: Prop
       {(current.length > 0 || interests.length > 0) && (
         <Reveal>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 1.5 }}>
-            {current.length > 0 && <List tone="current" caption="Current Research" title="현재 주요 연구 분야" items={current} />}
-            {interests.length > 0 && <List tone="future" caption="Future Research Interests" title="앞으로 연구하고 싶은 분야" items={interests.map((s) => s.name)} />}
+            {current.length > 0 && <List tone="current" caption="Current Research" title={tr('현재 주요 연구 분야', 'Current research')} items={current} />}
+            {interests.length > 0 && <List tone="future" caption="Future Research Interests" title={tr('앞으로 연구하고 싶은 분야', 'What I want to research next')} items={interests.map((s) => s.name)} />}
           </Box>
           {interests.length > 0 && (
             <Typography sx={{ fontSize: 12.5, color: tokens.muted, mt: 1.25 }}>
-              연구 관심 분야는 앞으로의 방향이에요. 이미 확보한 전문성이나 완료된 연구 실적이 아닙니다.
+              {tr('연구 관심 분야는 앞으로의 방향이에요. 이미 확보한 전문성이나 완료된 연구 실적이 아닙니다.', 'Research interests are where I am heading. They are not established expertise or completed research.')}
             </Typography>
           )}
           <Button component={RouterLink} to="/about?section=skills&focus=research" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.ink }}>
-            전체 연구 보기
+            {tr('전체 연구 보기', 'View all research')}
           </Button>
         </Reveal>
       )}
@@ -81,7 +82,7 @@ export default memo(function ResearchGrowth({ current, interests, growth }: Prop
           </Reveal>
           <GrowthSteps items={growth.items} />
           <Button component={RouterLink} to={`/about?section=${encodeURIComponent(growth.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 2.5, color: tokens.ink }}>
-            성장 목표 자세히
+            {tr('성장 목표 자세히', 'More on my goals')}
           </Button>
         </Box>
       )}

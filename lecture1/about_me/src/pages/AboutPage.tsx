@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import AccordionSummary from '@mui/material/AccordionSummary'
@@ -145,7 +146,7 @@ export default function AboutPage() {
     const id = newId('s')
     update((d) => ({
       ...d,
-      sections: [...d.sections, { id, kind: 'text', title: '새 섹션', heading: 'New Section', content: '', showInHome: false }],
+      sections: [...d.sections, { id, kind: 'text', title: tr('새 섹션', 'New Section'), heading: 'New Section', content: '', showInHome: false }],
     }))
     setActive(id)
     setExpanded(id)
@@ -172,7 +173,7 @@ export default function AboutPage() {
       <Container maxWidth="lg" component="section" aria-labelledby="domains-title" sx={{ mt: { xs: 10, md: 14 } }}>
         <Reveal>
           <Box id="domains-title" component="div">
-            <SectionHeader eyebrow="Connected Domains" title="경영에서 인공지능까지, 하나로 이어진 영역" subtitle="영역을 선택하면 관련 학력·경력·연구 분야를 볼 수 있습니다." />
+            <SectionHeader eyebrow="Connected Domains" title={tr('경영에서 인공지능까지, 하나로 이어진 영역', 'From business to AI, one connected path')} subtitle={tr('영역을 선택하면 관련 학력·경력·연구 분야를 볼 수 있습니다.', 'Select an area to see the related education, experience and research.')} />
           </Box>
         </Reveal>
         <Reveal delay={0.05}>
