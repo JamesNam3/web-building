@@ -14,7 +14,7 @@ import SectionHeader from '../components/common/SectionHeader'
 import { OPEN_HOME_SETTINGS } from '../components/edit/HomeSettingsDialog'
 import CareerJourney from '../components/home/CareerJourney'
 import CompetencyGrid from '../components/home/CompetencyGrid'
-import HomeHero, { HERO_TECH_IDS } from '../components/home/HomeHero'
+import HomeHero, { countSolutions, HERO_TECH_IDS } from '../components/home/HomeHero'
 import HomePrinciples from '../components/home/HomePrinciples'
 import HomeProjects from '../components/home/HomeProjects'
 import HomeSkeleton from '../components/home/HomeSkeleton'
@@ -108,7 +108,7 @@ export default function HomePage() {
       )}
 
       <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 6, md: 12 } }}>
-        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} />
+        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} featured={home.projects[0] ?? null} solutionCount={countSolutions(allProjects)} onOpenProject={setProjectId} />
         {home.metrics.length > 0 && (
           <Box sx={{ mt: { xs: 6, md: 9 } }}>
             <Reveal delay={0.1}>

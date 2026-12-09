@@ -3,17 +3,19 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
-import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined'
-import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined'
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded'
 import { motion, useReducedMotion } from 'motion/react'
-import { memo } from 'react'
+import { memo, useState } from 'react'
+import ButtonBase from '@mui/material/ButtonBase'
+import Snackbar from '@mui/material/Snackbar'
+import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
+import { StatusChip } from '../sections/Projects'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import { isHttpUrl, isValidEmail } from '../../lib/image'
 import SkillIcon from '../skills/SkillIcon'
-import type { BasicInfo, Metric, Skill } from '../../data/types'
+import type { BasicInfo, Metric, ProjectItem, Skill } from '../../data/types'
 import { tokens } from '../../theme'
 import ContactActions from '../about/ContactActions'
 import { initialsOf } from '../about/ProfileHero'
@@ -30,10 +32,6 @@ function topDegree(education: string[]) {
 /** 프로필 패널 — Cuberto 의 검은 미디어 카드처럼 넓고 어두운 면. 값은 모두 About Me basicInfo 에서 */
 const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
   const reduce = useReducedMotion()
-  const credentials = [
-    { icon: <SchoolOutlinedIcon />, text: topDegree(info.education) },
-    ...info.qualifications.map((q) => ({ icon: <VerifiedOutlinedIcon />, text: q })),
-  ].filter((c) => c.text)
   return (
     <motion.aside
       aria-label={tr('프로필', 'Profile')}
@@ -49,7 +47,7 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
           bgcolor: tokens.dark,
           color: '#fff',
           borderRadius: { xs: 5, md: 6 },
-          p: { xs: 3, sm: 4, md: 6 },
+          p: { xs: 3, sm: 4, md: 5 },
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
           gap: { xs: 4, md: 6 },
@@ -93,14 +91,8 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
         </Box>
         <Box sx={{ position: 'relative', minWidth: 0 }}>
           <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, display: 'grid', gap: 1.25, '& svg': { fontSize: 19, opacity: 0.75, mt: '3px', flexShrink: 0 } }}>
-            {credentials.map((c) => (
-              <Box component="li" key={c.text} sx={{ display: 'flex', gap: 1.25, fontSize: { xs: 15.5, md: 17 }, fontWeight: 500 }}>
-                {c.icon}
-                {c.text}
-              </Box>
-            ))}
             {info.affiliations.map((a) => (
-              <Box component="li" key={a} sx={{ display: 'flex', gap: 1.25, fontSize: { xs: 15, md: 16 }, opacity: 0.82 }}>
+              <Box component="li" key={a} sx={{ display: 'flex', gap: 1.25, fontSize: { xs: 15, md: 16.5 }, opacity: 0.88 }}>
                 <WorkOutlineRoundedIcon />
                 {a}
               </Box>
@@ -123,8 +115,95 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
   )
 })
 
-/** 첫 화면 기술 줄에 보일 스킬 (실제 프로젝트에 쓰는 기술 — skills 데이터에 있을 때만 표시) */
-export const HERO_TECH_IDS = ['python', 'pytorch', 'large-language-models', 'react', 'nextjs', 'supabase']
+/** 첫 화면 기술 줄 — 분야가 아닌 실제로 쓰는 "도구"만 (skills 데이터에 있을 때만 표시) */
+export const HERO_TECH_IDS = ['python', 'pytorch', 'openai-api', 'react', 'nextjs', 'supabase']
+
+/** 직접 설계·개발한 AI 솔루션 수 — 소프트웨어 영역이면서 연구 단계를 지난(개발 중·운영 중·완료) 공개 프로젝트 */
+export function countSolutions(projects: ProjectItem[]): number {
+  return projects.filter((p) => p.isPublished !== false && p.domains.includes('software') && p.status !== '연구 중').length
+}
+
+/** 기업 고객용 상담 메일 (제목을 미리 채운다) */
+const consultMailto = (email: string) => `mailto:${email}?subject=${encodeURIComponent(tr('AI 도입 상담 문의', 'AI adoption inquiry'))}`
+
+/** 첫 화면 대표 솔루션 카드 — 개발 결과물을 첫 화면 바로 아래에서 보여 준다 */
+function FeaturedSolution({ project, onOpen }: { project: ProjectItem; onOpen: (id: string) => void }) {
+  const cover = project.images[0]
+  return (
+    <Box
+      component="article"
+      aria-labelledby="hero-featured-title"
+      sx={{
+        mt: { xs: 5, md: 7 },
+        textAlign: 'left',
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.1fr) minmax(0, 1fr)' },
+        gap: { xs: 2.5, md: 4 },
+        alignItems: 'center',
+        p: { xs: 2, md: 2.5 },
+        borderRadius: { xs: 4, md: 5 },
+        bgcolor: tokens.surfaceSunken,
+        color: tokens.ink,
+      }}
+    >
+      <ButtonBase
+        onClick={() => onOpen(project.id)}
+        aria-label={tr(`${project.title} 자세히 보기`, `View ${project.title} details`)}
+        sx={{ display: 'block', width: '100%', borderRadius: 3, overflow: 'hidden', color: '#fff', '&:hover img': { transform: 'scale(1.03)' } }}
+      >
+        {cover ? (
+          <Box component="img" src={cover.src} alt={cover.caption || project.title} loading="lazy" decoding="async" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
+        ) : (
+          // 화면 캡처가 올라오기 전까지의 표지 — 실제 화면처럼 보이지 않게 이름과 기술만
+          <Box
+            sx={{
+              aspectRatio: '16 / 9',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              p: { xs: 2, md: 3 },
+              bgcolor: '#08080A',
+              backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(180deg, transparent 20%, rgba(70,70,140,0.6) 100%)',
+              backgroundSize: '56px 100%, 100% 100%',
+            }}
+          >
+            <Typography className="mono" sx={{ fontSize: 12, opacity: 0.6, textAlign: 'left' }}>
+              {project.subtitle}
+            </Typography>
+            <Box sx={{ textAlign: 'left' }}>
+              <Typography sx={{ fontSize: { xs: 26, md: 36 }, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.1 }}>{project.title}</Typography>
+              <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.65, mt: 1 }}>
+                {project.techStack.slice(0, 4).join(' · ')}
+              </Typography>
+            </Box>
+          </Box>
+        )}
+      </ButtonBase>
+      <Box sx={{ minWidth: 0, px: { xs: 0.5, md: 0 }, pb: { xs: 0.5, md: 0 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography className="mono" sx={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: tokens.muted }}>
+            {tr('대표 솔루션', 'Featured solution')}
+          </Typography>
+          <StatusChip status={project.status} />
+        </Box>
+        <Typography id="hero-featured-title" component="h2" sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 600, letterSpacing: '-0.035em', mt: 1.25, lineHeight: 1.2 }}>
+          {project.title}
+        </Typography>
+        <Typography sx={{ fontSize: { xs: 15.5, md: 16.5 }, color: tokens.ink2, mt: 1, lineHeight: 1.65 }}>{project.summary}</Typography>
+        {project.features.length > 0 && (
+          <Box component="ul" aria-label={tr('핵심 기능', 'Key features')} sx={{ m: 0, mt: 1.5, pl: 2.25, display: 'grid', gap: 0.4, fontSize: 14.5, color: tokens.ink2, '& li::marker': { color: tokens.accent } }}>
+            {project.features.slice(0, 3).map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </Box>
+        )}
+        <Button onClick={() => onOpen(project.id)} endIcon={<NorthEastRoundedIcon />} sx={{ mt: 2, px: 0, color: tokens.ink, fontWeight: 600, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}>
+          {tr('기능과 구조 자세히 보기', 'See how it works')}
+        </Button>
+      </Box>
+    </Box>
+  )
+}
 
 interface HeroProps {
   info: BasicInfo
@@ -134,17 +213,28 @@ interface HeroProps {
   tech: Skill[]
   /** Home 에 프로젝트 섹션이 있으면 그 위치로 스크롤, 없으면 About Me 프로젝트로 */
   projectsOnHome: boolean
+  /** 첫 화면 대표 솔루션 (Home 대표 프로젝트 중 첫 번째). 없으면 카드를 숨긴다 */
+  featured: ProjectItem | null
+  /** 직접 개발한 AI 솔루션 수 (근거 줄) */
+  solutionCount: number
+  onOpenProject: (id: string) => void
 }
 
-/** Home 첫 화면 — 이름·직함 + 대형 메시지 + 핵심 근거 + 행동 버튼 + 기술 줄, 그 아래 검은 프로필 패널 */
-export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome }: HeroProps) {
+/**
+ * Home 첫 화면 (주 방문자: 기업 고객)
+ * 사진·이름·직함 → 대형 메시지 → 소개 → 근거(경력·자격·개발 실적) → 상담 CTA → 기술 줄 → 대표 솔루션 → (아래) 프로필 패널
+ */
+export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome, featured, solutionCount, onOpenProject }: HeroProps) {
   const navigate = useNavigate()
+  const [copied, setCopied] = useState(false)
   const degree = topDegree(info.education)
   const doctorate = degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : /ph\.?\s?d/i.test(degree) ? degree.replace(/,.*$/, '') : ''
   const eyebrow = [info.name, info.roles[0], doctorate].filter(Boolean).join(' · ')
   const proof = [
     ...metrics.filter((m) => /year/i.test(m.caption ?? '')).slice(0, 2).map((m) => ({ key: m.id, strong: m.value.trim().endsWith('+') ? tr(`${m.value.trim().slice(0, -1)}년 이상`, `${m.value.trim()} years`) : tr(`${m.value}년`, `${m.value} years`), text: m.label })),
     ...(info.qualifications[0] ? [{ key: 'q', strong: info.qualifications[0].replace(/\s*\(.*\)$/, ''), text: '' }] : []),
+    // 개발 근거 — 컨설팅 근거만 있던 줄에 실제로 만든 솔루션 수를 더한다
+    ...(solutionCount > 0 ? [{ key: 'dev', strong: tr(`AI 솔루션 ${solutionCount}종`, `${solutionCount} AI solution${solutionCount > 1 ? 's' : ''}`), text: tr('직접 설계·개발', 'designed & built') }] : []),
   ]
   const email = info.email.trim()
   const goProjects = () => {
@@ -153,14 +243,24 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
     el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
     el?.focus({ preventScroll: true })
   }
+  // 메일 앱이 없는 PC 에서는 mailto 가 아무 반응 없어 보인다 → 주소도 함께 복사해 알려 준다
+  const onConsult = () => {
+    void navigator.clipboard?.writeText(email).then(() => setCopied(true), () => {})
+  }
   return (
     <Box>
       <Box sx={{ textAlign: 'center', maxWidth: 1040, mx: 'auto' }}>
         <Reveal>
-          <Typography component="p" sx={{ fontSize: { xs: 13.5, md: 15 }, fontWeight: 600, letterSpacing: '-0.01em', color: tokens.ink2, display: 'inline-flex', alignItems: 'center', gap: 1 }}>
-            <Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: tokens.accent, display: 'inline-block', flexShrink: 0 }} />
-            {eyebrow}
-          </Typography>
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
+            {info.photo ? (
+              <Box component="img" src={info.photo} alt={tr(`${info.name} 프로필 사진`, `Profile photo of ${info.name}`)} sx={{ width: { xs: 44, md: 52 }, height: { xs: 44, md: 52 }, borderRadius: '50%', objectFit: 'cover', objectPosition: 'center top', border: `1px solid ${tokens.line}`, flexShrink: 0 }} />
+            ) : (
+              <Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: tokens.accent, display: 'inline-block', flexShrink: 0 }} />
+            )}
+            <Typography component="p" sx={{ fontSize: { xs: 13.5, md: 15 }, fontWeight: 600, letterSpacing: '-0.01em', color: tokens.ink2, textAlign: 'left' }}>
+              {eyebrow}
+            </Typography>
+          </Box>
         </Reveal>
         <Typography
           id="home-title"
@@ -186,26 +286,26 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
         )}
         <Reveal delay={0.46}>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 4 }}>
-            <Magnetic>
-              <Button onClick={goProjects} variant="contained" size="large" endIcon={<ArrowDownwardRoundedIcon />}>
-                {tr('프로젝트 보기', 'View projects')}
-              </Button>
-            </Magnetic>
             {isValidEmail(email) ? (
               <Magnetic>
-                <Button href={`mailto:${email}`} variant="outlined" size="large" startIcon={<MailOutlineRoundedIcon />}>
-                  {tr('연락하기', 'Contact me')}
+                <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />}>
+                  {tr('AI 도입 상담하기', 'Talk about AI for your business')}
                 </Button>
               </Magnetic>
             ) : (
               isHttpUrl(info.linkedin) && (
                 <Magnetic>
-                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="outlined" size="large">
-                    {tr('연락하기 (LinkedIn)', 'Contact me (LinkedIn)')}
+                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="contained" size="large">
+                    {tr('AI 도입 상담하기 (LinkedIn)', 'Talk about AI (LinkedIn)')}
                   </Button>
                 </Magnetic>
               )
             )}
+            <Magnetic>
+              <Button onClick={goProjects} variant="outlined" size="large" endIcon={<ArrowDownwardRoundedIcon />}>
+                {tr('개발 사례 보기', 'See my work')}
+              </Button>
+            </Magnetic>
           </Box>
           <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.muted, '&:hover': { color: tokens.ink, bgcolor: 'transparent' } }}>
             {tr('About Me 자세히 보기', 'More about me')}
@@ -213,9 +313,9 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           {tech.length > 0 && (
             <Box sx={{ mt: { xs: 3.5, md: 4.5 } }}>
               <Typography component="p" sx={{ fontSize: 12.5, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.muted }}>
-                {tr('주로 쓰는 기술', 'Tools I use most')}
+                {tr('개발에 쓰는 도구', 'Tools I build with')}
               </Typography>
-              <Box component="ul" aria-label={tr('주로 쓰는 기술', 'Tools I use most')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
+              <Box component="ul" aria-label={tr('개발에 쓰는 도구', 'Tools I build with')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
                 {tech.map((t) => (
                   <li key={t.id}>
                     <Box
@@ -238,12 +338,18 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
             </Box>
           )}
         </Reveal>
+        {featured && (
+          <Reveal delay={0.1}>
+            <FeaturedSolution project={featured} onOpen={onOpenProject} />
+          </Reveal>
+        )}
       </Box>
       {showProfile && (
-        <Box sx={{ mt: { xs: 6, md: 9 } }}>
+        <Box sx={{ mt: { xs: 5, md: 7 } }}>
           <ProfilePanel info={info} />
         </Box>
       )}
+      <Snackbar open={copied} autoHideDuration={4000} onClose={() => setCopied(false)} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} message={tr(`메일 앱이 열리지 않으면 이 주소로 보내 주세요: ${email} (복사됨)`, `If your mail app doesn't open, write to ${email} (copied)`)} />
     </Box>
   )
 })
