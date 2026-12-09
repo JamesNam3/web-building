@@ -1,3 +1,4 @@
+import { plainText } from '../fx/RiseText'
 import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -120,7 +121,7 @@ export default function ProfileHero() {
               </Box>
             </Typography>
             <Typography sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.45, mt: 2, maxWidth: 680, color: tokens.ink }}>
-              {info.tagline}
+              {plainText(info.tagline)}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2.5 }} aria-label={tr('직무', 'Roles')}>
               {info.roles.map((r, i) => (

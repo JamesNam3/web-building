@@ -88,7 +88,7 @@ export default function BasicInfoEditor({ open, onClose }: { open: boolean; onCl
             <TextField label="영문 이름" value={form.englishName} onChange={(e) => set('englishName', e.target.value)} />
           </Box>
           <TextField label="Home 헤드라인 (영문)" value={form.headline} onChange={(e) => set('headline', e.target.value)} placeholder="From Business to Artificial Intelligence" />
-          <TextField label="한 줄 소개 (Home 메인 메시지)" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} multiline />
+          <TextField label="한 줄 소개 (Home 메인 메시지)" value={form.tagline} onChange={(e) => set('tagline', e.target.value)} multiline helperText="[[키워드]] 처럼 감싸면 Home 에서 오렌지 밑줄로 강조돼요. 줄바꿈(Enter)한 곳에서 줄이 나뉘어요." />
           <TextField label="Home 소개 문단" value={form.intro} onChange={(e) => set('intro', e.target.value)} multiline minRows={2} />
           <TextField label="경력 요약" value={form.experience} onChange={(e) => set('experience', e.target.value)} />
           <TextField label="전공" value={form.major} onChange={(e) => set('major', e.target.value)} />

@@ -4,8 +4,8 @@ import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded'
-import { motion, useReducedMotion } from 'motion/react'
-import { memo, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { memo, useRef, useState } from 'react'
 import ButtonBase from '@mui/material/ButtonBase'
 import Snackbar from '@mui/material/Snackbar'
 import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
@@ -14,7 +14,6 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import { isHttpUrl, isValidEmail } from '../../lib/image'
-import SkillIcon from '../skills/SkillIcon'
 import type { BasicInfo, Metric, ProjectItem, Skill } from '../../data/types'
 import { tokens } from '../../theme'
 import ContactActions from '../about/ContactActions'
@@ -23,6 +22,7 @@ import TiltAvatar from '../about/TiltAvatar'
 import Reveal from '../common/Reveal'
 import Magnetic from '../fx/Magnetic'
 import RiseText from '../fx/RiseText'
+import ProcessLine from './ProcessLine'
 
 /** 학력 중 가장 높은 학위(박사 → 석사 → 학사)를 짧게 */
 function topDegree(education: string[]) {
@@ -117,6 +117,9 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
 
 /** 첫 화면 기술 줄 — 분야가 아닌 실제로 쓰는 "도구"만 (skills 데이터에 있을 때만 표시) */
 export const HERO_TECH_IDS = ['python', 'pytorch', 'openai-api', 'react', 'nextjs', 'supabase']
+
+/** 첫 화면 대표 솔루션 수 계산 등에 쓰는 '공개' 프로젝트 */
+export const publishedProjects = (projects: ProjectItem[]) => projects.filter((p) => p.isPublished !== false)
 
 /** 직접 설계·개발한 AI 솔루션 수 — 소프트웨어 영역이면서 연구 단계를 지난(개발 중·운영 중·완료) 공개 프로젝트 */
 export function countSolutions(projects: ProjectItem[]): number {
@@ -217,6 +220,8 @@ interface HeroProps {
   featured: ProjectItem | null
   /** 직접 개발한 AI 솔루션 수 (근거 줄) */
   solutionCount: number
+  /** 공개 프로젝트 전체 — 4단계 그래픽에서 단계별 프로젝트로 보여 준다 */
+  projects: ProjectItem[]
   onOpenProject: (id: string) => void
 }
 
@@ -224,9 +229,14 @@ interface HeroProps {
  * Home 첫 화면 (주 방문자: 기업 고객)
  * 사진·이름·직함 → 대형 메시지 → 소개 → 근거(경력·자격·개발 실적) → 상담 CTA → 기술 줄 → 대표 솔루션 → (아래) 프로필 패널
  */
-export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome, featured, solutionCount, onOpenProject }: HeroProps) {
+export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome, featured, solutionCount, projects, onOpenProject }: HeroProps) {
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
+  const reduce = useReducedMotion()
+  const headRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: headRef, offset: ['start 15%', 'end start'] })
+  const headOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.25])
+  const headY = useTransform(scrollYProgress, [0, 1], [0, -36])
   const degree = topDegree(info.education)
   const doctorate = degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : /ph\.?\s?d/i.test(degree) ? degree.replace(/,.*$/, '') : ''
   const eyebrow = [info.name, info.roles[0], doctorate].filter(Boolean).join(' · ')
@@ -262,6 +272,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
             </Typography>
           </Box>
         </Reveal>
+        <motion.div ref={headRef} style={reduce ? undefined : { opacity: headOpacity, y: headY }}>
         <Typography
           id="home-title"
           component="h1"
@@ -272,6 +283,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
         <Reveal delay={0.35}>
           <Typography sx={{ fontSize: { xs: 16.5, md: 19 }, color: tokens.ink2, mt: { xs: 2.5, md: 3 }, maxWidth: 720, mx: 'auto', lineHeight: 1.75 }}>{info.intro}</Typography>
         </Reveal>
+        </motion.div>
         {proof.length > 0 && (
           <Reveal delay={0.4}>
             <Box component="ul" aria-label={tr('핵심 경력', 'Key experience')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: { xs: 2, md: 3.5 }, rowGap: 1 }}>
@@ -310,28 +322,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.muted, '&:hover': { color: tokens.ink, bgcolor: 'transparent' } }}>
             {tr('About Me 자세히 보기', 'More about me')}
           </Button>
-          {tech.length > 0 && (
-            <Box sx={{ mt: { xs: 3.5, md: 4.5 } }}>
-              <Typography component="p" sx={{ fontSize: 12.5, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', color: tokens.muted }}>
-                {tr('개발에 쓰는 도구', 'Tools I build with')}
-              </Typography>
-              <Box component="ul" aria-label={tr('개발에 쓰는 도구', 'Tools I build with')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.25, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 0.75 }}>
-                {tech.map((t) => (
-                  <li key={t.id}>
-                    <Box
-                      component={RouterLink}
-                      to={`/about?section=skills&skill=${encodeURIComponent(t.id)}`}
-                      aria-label={tr(`${t.name} 상세 보기`, `View ${t.name} details`)}
-                      sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, minHeight: 40, pl: 0.5, pr: 1.75, borderRadius: 999, border: `1px solid ${tokens.line}`, color: tokens.ink, textDecoration: 'none', fontSize: 14, fontWeight: 500, transition: 'border-color .2s, background-color .2s', '&:hover': { borderColor: tokens.ink, bgcolor: tokens.surfaceSunken } }}
-                    >
-                      <SkillIcon icon={t.icon} name={t.name} color={tokens.ink} size={30} />
-                      {t.name}
-                    </Box>
-                  </li>
-                ))}
-              </Box>
-            </Box>
-          )}
+          <ProcessLine info={info} projects={projects} tech={tech} onOpenProject={onOpenProject} />
           {!showProfile && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
               <ContactActions info={info} />
