@@ -104,6 +104,8 @@ function LinksField({ value, onChange }: { value: LinkItem[]; onChange: (v: Link
 
 function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v: ProjectImage[]) => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const latest = useRef(value)
+  latest.current = value
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -122,7 +124,7 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
         if (r.warning) warnings.add(r.warning)
         added.push({ id: newId('img'), src: r.src, caption: '' })
       }
-      onChange([...value, ...added])
+      onChange([...latest.current, ...added])
       if (warnings.size) setError([...warnings].join(' '))
     } catch (err) {
       setError(err instanceof Error ? err.message : '이미지를 처리하지 못했어요.')
@@ -189,7 +191,8 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
   if (!form) return null
   const items: Item[] = 'items' in form ? (form.items as unknown as Item[]) : []
   const setItems = (next: Item[]) => setForm((f) => (f && 'items' in f ? ({ ...f, items: next } as unknown as Section) : f))
-  const setItem = (id: string, key: string, value: unknown) => setItems(items.map((it) => (it.id === id ? { ...it, [key]: value } : it)))
+  const setItem = (id: string, key: string, value: unknown) =>
+    setForm((f) => (f && 'items' in f ? ({ ...f, items: (f.items as unknown as Item[]).map((it) => (it.id === id ? { ...it, [key]: value } : it)) } as unknown as Section) : f))
   const move = (i: number, dir: -1 | 1) => {
     const next = [...items]
     const j = i + dir
@@ -284,9 +287,14 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
   }
 
   const addTemplate = template(form.kind)
+  const requestClose = () => {
+    const changed = JSON.stringify(form) !== JSON.stringify(original)
+    if (changed && !window.confirm('적용하지 않은 변경 내용이 있어요. 닫으면 이 창에서 고친 내용(캡션·이미지 등)이 사라져요. 닫을까요?\n\n저장하려면 [취소]를 누른 뒤 아래 [적용]을 눌러 주세요.')) return
+    onClose()
+  }
 
   return (
-    <Dialog open={!!sectionId} onClose={onClose} fullWidth maxWidth="md" fullScreen={fullScreen} scroll="paper" aria-labelledby="section-editor-title">
+    <Dialog open={!!sectionId} onClose={requestClose} fullWidth maxWidth="md" fullScreen={fullScreen} scroll="paper" aria-labelledby="section-editor-title">
       <DialogTitle id="section-editor-title">섹션 편집 · {original?.title}</DialogTitle>
       <DialogContent dividers sx={{ display: 'grid', gap: 2.5, pt: 3 }}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
@@ -358,7 +366,7 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
         {error && <Alert severity="error">{error}</Alert>}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button color="inherit" onClick={onClose}>
+        <Button color="inherit" onClick={requestClose}>
           취소
         </Button>
         <Button variant="contained" onClick={apply}>
