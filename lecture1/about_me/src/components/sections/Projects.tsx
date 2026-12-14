@@ -347,6 +347,26 @@ export function ProjectDialog({ project, domains, onClose }: { project: ProjectI
               </Box>
             )}
 
+            {(p.role?.trim() || (p.outcomes ?? []).some((o) => o.trim())) && (
+              <Box sx={{ mt: 3, p: { xs: 2, md: 2.5 }, borderRadius: '14px', bgcolor: tokens.mist, border: `1px solid ${tokens.line}`, display: 'grid', gap: 1.75 }}>
+                {p.role?.trim() && (
+                  <Box>
+                    <Typography component="h3" className="mono" sx={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: tokens.indigoInk, mb: 0.5 }}>{tr('Role · 내 역할', 'My role')}</Typography>
+                    <Typography sx={{ fontSize: 15.5, color: tokens.navy, fontWeight: 500 }}>{p.role}</Typography>
+                  </Box>
+                )}
+                {(p.outcomes ?? []).some((o) => o.trim()) && (
+                  <Box>
+                    <Typography component="h3" className="mono" sx={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: tokens.indigoInk, mb: 0.75 }}>{tr('Outcomes · 성과', 'Outcomes')}</Typography>
+                    <Box component="ul" sx={{ m: 0, pl: 2.25, display: 'grid', gap: 0.6, fontSize: 15.5, color: tokens.navy, fontWeight: 600, '& li::marker': { color: tokens.accent } }}>
+                      {(p.outcomes ?? []).filter((o) => o.trim()).map((o) => (
+                        <li key={o}>{o}</li>
+                      ))}
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            )}
             <Block title={tr('Purpose · 개발 목적', 'Purpose')}>
               <Typography sx={{ fontSize: 16, color: tokens.ink2 }}>{p.purpose}</Typography>
             </Block>

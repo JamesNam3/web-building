@@ -48,12 +48,23 @@ const LABELS: Record<string, string> = {
   status: '진행 상태',
   purpose: '개발 목적',
   features: '주요 기능',
+  role: '내 역할 (예: 기획 · 데이터 설계 · 전체 개발)',
+  outcomes: '성과 — 한 줄에 하나, 수치가 있으면 좋아요',
   techStack: '기술 스택',
   links: '링크',
   images: '화면 이미지',
   stage: '단계',
 }
-const LONG = new Set(['description', 'summary', 'meaning', 'example', 'purpose'])
+const LONG = new Set(['description', 'summary', 'meaning', 'example', 'purpose', 'role'])
+
+/** 예전에 저장된 프로젝트에도 새 칸(내 역할·성과)이 보이도록, 주요 기능 다음에 끼워 넣는다 */
+const PROJECT_EXTRA = ['role', 'outcomes']
+function fieldKeys(it: Record<string, unknown>, kind: string): string[] {
+  const keys = Object.keys(it).filter((k) => !(kind === 'projects' && PROJECT_EXTRA.includes(k)))
+  if (kind !== 'projects') return keys
+  const at = keys.indexOf('features')
+  return at < 0 ? [...keys, ...PROJECT_EXTRA] : [...keys.slice(0, at + 1), ...PROJECT_EXTRA, ...keys.slice(at + 1)]
+}
 
 function template(kind: SectionKind): Item | null {
   const id = newId('i')
@@ -65,7 +76,7 @@ function template(kind: SectionKind): Item | null {
     case 'principles':
       return { id, title: '', english: '', meaning: '', example: '' }
     case 'projects':
-      return { id, title: '', subtitle: '', status: '연구 중', summary: '', purpose: '', features: [], techStack: [], links: [], images: [], domains: [], isPublished: true, showInHome: true, featured: false }
+      return { id, title: '', subtitle: '', status: '연구 중', summary: '', purpose: '', features: [], role: '', outcomes: [], techStack: [], links: [], images: [], domains: [], isPublished: true, showInHome: true, featured: false }
     case 'growth':
       return { id, stage: '', title: '', description: '' }
     default:
@@ -252,7 +263,7 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
   const projects = draft.sections.flatMap((s) => (s.kind === 'projects' ? s.items : []))
 
   const field = (it: Item, key: string) => {
-    const value = it[key]
+    const value = it[key] ?? (key === 'outcomes' ? [] : key === 'role' ? '' : undefined)
     const label = LABELS[key] ?? key
     if (key === 'id' || key === 'displayOrder') return null
     if (key === 'isPublished' || key === 'showInHome' || key === 'featured')
@@ -403,7 +414,7 @@ export default function SectionEditor({ sectionId, onClose }: { sectionId: strin
                     </IconButton>
                   </Tooltip>
                 </Box>
-                {Object.keys(it).map((k) => field(it, k))}
+                {fieldKeys(it, form.kind).map((k) => field(it, k))}
               </Box>
             ))}
             <Button startIcon={<AddRoundedIcon />} variant="outlined" sx={{ justifySelf: 'start' }} onClick={() => setItems([...items, template(form.kind)!])}>

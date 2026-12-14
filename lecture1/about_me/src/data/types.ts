@@ -107,6 +107,10 @@ export interface ProjectItem {
   summary: string
   purpose: string
   features: string[]
+  /** 내 역할 (예: 기획·데이터 모델 설계·전체 개발). 비어 있으면 화면에 안 보임 */
+  role?: string
+  /** 성과 — 한 줄에 하나. 가능하면 수치로 (예: 보고서 작성 시간 60% 단축). 비어 있으면 안 보임 */
+  outcomes?: string[]
   techStack: string[]
   links: LinkItem[]
   images: ProjectImage[]

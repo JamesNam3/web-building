@@ -2,7 +2,9 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
+import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import { NavLink, useLocation } from 'react-router-dom'
 import { switchLangHref, useLang, useTr } from '../../i18n'
 import { useEffect, useState } from 'react'
@@ -81,14 +83,14 @@ export default function NavBar() {
         {tr('본문 바로가기', 'Skip to content')}
       </Box>
       <Container maxWidth="lg" sx={{ height: { xs: 64, md: 80 }, display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box component={NavLink} to="/" sx={{ display: 'flex', alignItems: 'center', gap: 1, color: tokens.ink, textDecoration: 'none', mr: 'auto' }}>
+        <Box component={NavLink} to="/" sx={{ display: 'flex', alignItems: 'center', gap: 1, minHeight: 44, color: tokens.ink, textDecoration: 'none', mr: 'auto', minWidth: 0 }}>
           <Box aria-hidden sx={{ width: 9, height: 9, borderRadius: '50%', bgcolor: tokens.accent }} />
-          <Typography sx={{ fontWeight: 600, fontSize: { xs: 19, md: 21 }, letterSpacing: '-0.04em', textTransform: 'lowercase', whiteSpace: 'nowrap' }}>
+          <Typography sx={{ fontWeight: 600, fontSize: { xs: 18, sm: 19, md: 21 }, letterSpacing: '-0.04em', textTransform: 'lowercase', whiteSpace: 'nowrap' }}>
             {data.basicInfo.englishName || data.basicInfo.name}
           </Typography>
         </Box>
         {editMode && <Chip label={lang === 'en' ? '편집 중 · 영문' : '편집 중'} size="small" sx={{ bgcolor: tokens.accentSoft, fontWeight: 700, display: { xs: 'none', sm: 'flex' } }} />}
-        <Box component="nav" aria-label={tr('주요 메뉴', 'Main menu')} sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.25, md: 1.5 } }}>
+        <Box component="nav" aria-label={tr('주요 메뉴', 'Main menu')} sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, md: 1.5 } }}>
           {LINKS.map((l) => {
             const active = l.to === '/' ? pathname === '/' : pathname.startsWith(l.to)
             return (
@@ -99,7 +101,12 @@ export default function NavBar() {
                 aria-current={active ? 'page' : undefined}
                 sx={{
                   position: 'relative',
-                  px: { xs: 1, md: 1.5 },
+                  // 로고가 홈 링크 역할을 하므로, 아주 좁은 화면(375px 미만)에서는 Home 글자를 숨겨 자리를 만든다
+                  display: l.to === '/' ? 'none' : 'inline-flex',
+                  '@media (min-width:375px)': { display: 'inline-flex' },
+                  alignItems: 'center',
+                  minHeight: 44,
+                  px: { xs: 0.875, md: 1.5 },
                   whiteSpace: 'nowrap',
                   py: 1,
                   fontSize: { xs: 15, md: 17 },
@@ -150,7 +157,9 @@ export default function NavBar() {
               border: `1px solid ${tokens.lineStrong}`,
               borderRadius: 999,
               transition: 'background-color .2s, color .2s',
-              '&:hover': { bgcolor: tokens.ink, color: tokens.bg },
+              '&:hover': { bgcolor: tokens.navy, color: tokens.bg },
+              // 모바일에서는 EN 원형 버튼을 44px 로 (손가락으로 누르기 쉽게, 옆 메일 버튼과 같은 크기)
+              '@media (max-width:599.98px)': { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 44, minHeight: 44, px: 0, py: 0 },
             }}
           >
             <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{other === 'en' ? 'English' : '한국어'}</Box>
@@ -162,6 +171,16 @@ export default function NavBar() {
                 Contact
               </Button>
             </Magnetic>
+          )}
+          {/* 모바일: 글자 버튼 대신 메일 아이콘 (항상 연락할 수 있게) */}
+          {isValidEmail(data.basicInfo.email) && (
+            <IconButton
+              href={`mailto:${data.basicInfo.email}`}
+              aria-label={tr('이메일로 연락하기', 'Contact by email')}
+              sx={{ display: { xs: 'inline-flex', sm: 'none' }, width: 44, height: 44, ml: 0.75, bgcolor: tokens.navy, color: '#fff', '&:hover': { bgcolor: '#1B2A57' } }}
+            >
+              <MailOutlineRoundedIcon sx={{ fontSize: 20 }} />
+            </IconButton>
           )}
         </Box>
       </Container>

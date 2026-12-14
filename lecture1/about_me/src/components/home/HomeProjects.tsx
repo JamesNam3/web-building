@@ -133,6 +133,28 @@ function ShowcaseRow({ project: p, index, skills, onOpen, onOpenImages }: RowPro
         </Typography>
         <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', mt: 0.75 }}>{p.subtitle}</Typography>
         <Typography sx={{ fontSize: { xs: 15.5, md: 17 }, color: 'rgba(255,255,255,0.88)', mt: 2, lineHeight: 1.7 }}>{p.summary}</Typography>
+        {/* 성과·역할이 입력된 경우에만: 대표 성과 최대 2개 + 내 역할 */}
+        {(() => {
+          const outs = (p.outcomes ?? []).filter((o) => o.trim()).slice(0, 2)
+          const role = p.role?.trim()
+          if (!outs.length && !role) return null
+          return (
+            <Box sx={{ mt: 2.5, display: 'grid', gap: 1 }}>
+              {outs.map((o) => (
+                <Box key={o} sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', px: 1.75, py: 1.25, borderRadius: '10px', bgcolor: 'rgba(255,107,53,0.12)', border: '1px solid rgba(255,107,53,0.35)' }}>
+                  <Box component="span" className="mono" sx={{ fontSize: 11, letterSpacing: '0.08em', color: tokens.accent, mt: '3px', flexShrink: 0 }}>{tr('성과', 'RESULT')}</Box>
+                  <Typography sx={{ fontSize: { xs: 14.5, md: 15.5 }, fontWeight: 600, color: '#fff', lineHeight: 1.5 }}>{o}</Typography>
+                </Box>
+              ))}
+              {role && (
+                <Typography sx={{ fontSize: 13.5, color: 'rgba(255,255,255,0.7)' }}>
+                  <Box component="span" className="mono" sx={{ fontSize: 11, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.5)', mr: 1 }}>{tr('내 역할', 'ROLE')}</Box>
+                  {role}
+                </Typography>
+              )}
+            </Box>
+          )
+        })()}
 
         {points.length > 0 && (
           <Box component="ol" aria-label={spots.length ? tr('화면 설명', 'Screen notes') : tr('핵심 기능', 'Key features')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 2.5, display: 'grid', gap: 0.5 }}>
