@@ -5,7 +5,7 @@ export const tokens = {
   // Cuberto 컨셉: 흰 바탕 + 순흑 잉크의 모노크롬, 포인트 색은 아주 작게만
   bg: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceSunken: '#EDEDED', // 접힌 카드·칩 바탕 (연회색 면)
+  surfaceSunken: '#EEF0F5', // 접힌 카드·칩 바탕 (옅은 청회색 면)
   ink: '#0B0B0C',
   ink2: '#2E3035',
   muted: '#5E6066', // 흰 바탕 대비 6.3:1
@@ -16,8 +16,15 @@ export const tokens = {
   sage: '#6FA58F', // 성과·상태
   sageInk: '#3B6B58',
   sageSoft: 'rgba(111, 165, 143, 0.16)',
-  dark: '#000000', // 검은 밴드 섹션
-  darkSurface: '#141416',
+  dark: '#0A1024', // 어두운 밴드 섹션 — 순흑 대신 딥 네이비
+  darkSurface: '#121A33',
+  // Intelligence in Motion 보조색 — 오렌지(시그널) + 딥 네이비(신뢰) + 인디고(AI·데이터) + 세이지(성과)
+  navy: '#0F1A3A',
+  navySoft: 'rgba(15, 26, 58, 0.06)',
+  indigo: '#5B5BD6',
+  indigoInk: '#3F3FB0',
+  indigoSoft: 'rgba(91, 91, 214, 0.12)',
+  mist: '#F3F5FA', // 밝은 교차 면 (회색 대신 아주 옅은 청회색)
   mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
   sans: "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif",
   ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
@@ -46,7 +53,7 @@ const theme = createTheme({
     caption: { fontSize: 13, lineHeight: 1.5 },
     button: { textTransform: 'none', fontWeight: 600, letterSpacing: 0 },
   },
-  shape: { borderRadius: 10 },
+  shape: { borderRadius: 8 },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
@@ -62,22 +69,22 @@ const theme = createTheme({
         root: {
           backgroundColor: tokens.surface,
           border: `1px solid ${tokens.line}`,
-          borderRadius: 20,
+          borderRadius: 14,
         },
       },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        // 알약형 버튼 — 채움은 검정, 외곽선은 얇은 회색
-        root: { borderRadius: 999, paddingInline: 20, '&.MuiButton-containedPrimary:hover': { backgroundColor: tokens.ink2 } },
+        // 캡슐 대신 살짝 각진 버튼 — 채움은 딥 네이비, 외곽선은 얇은 회색
+        root: { borderRadius: 10, paddingInline: 20, '&.MuiButton-containedPrimary': { backgroundColor: tokens.navy }, '&.MuiButton-containedPrimary:hover': { backgroundColor: '#1B2A57' } },
         sizeLarge: { paddingInline: 28, paddingBlock: 12, fontSize: 16 },
         outlined: { borderColor: tokens.lineStrong, '&:hover': { borderColor: tokens.ink, backgroundColor: 'rgba(0,0,0,0.04)' } },
       },
     },
     MuiChip: {
       styleOverrides: {
-        root: { borderRadius: 999, fontWeight: 500 },
+        root: { borderRadius: 8, fontWeight: 500 },
         sizeSmall: { fontSize: 12.5 },
       },
     },
@@ -117,7 +124,7 @@ const theme = createTheme({
       },
     },
     MuiDialog: {
-      styleOverrides: { paper: { borderRadius: 20, backgroundColor: tokens.surface } },
+      styleOverrides: { paper: { borderRadius: 16, backgroundColor: tokens.surface } },
     },
   },
 })

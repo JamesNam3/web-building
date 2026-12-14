@@ -10,6 +10,20 @@ import { useAboutMe } from '../../context/AboutMeContext'
 import { tokens } from '../../theme'
 import { isValidEmail } from '../../lib/image'
 import Magnetic from '../fx/Magnetic'
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+
+/** 헤더 아래 얇은 읽기 진행 바 (오렌지 시그널) — 장식이므로 보조기기에는 숨긴다 */
+function ScrollProgress() {
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const smooth = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.3 })
+  return (
+    <motion.div
+      aria-hidden
+      style={{ position: 'absolute', left: 0, right: 0, bottom: -1, height: 2, background: tokens.accent, transformOrigin: '0 50%', scaleX: reduce ? scrollYProgress : smooth, pointerEvents: 'none' }}
+    />
+  )
+}
 
 const LINKS = [
   { to: '/', label: 'Home' },
@@ -151,6 +165,7 @@ export default function NavBar() {
           )}
         </Box>
       </Container>
+      <ScrollProgress />
     </Box>
   )
 }

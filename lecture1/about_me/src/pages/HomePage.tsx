@@ -108,7 +108,7 @@ export default function HomePage() {
       )}
 
       <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 6, md: 12 } }}>
-        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} featured={home.projects[0] ?? null} solutionCount={countSolutions(allProjects)} projects={publishedProjects(allProjects)} onOpenProject={setProjectId} />
+        <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} featured={home.projects[0] ?? null} solutionCount={countSolutions(allProjects)} projects={publishedProjects(allProjects)} onOpenProject={setProjectId} domains={data.domains} links={data.domainLinks} still={editMode} />
         {home.metrics.length > 0 && (
           <Box sx={{ mt: { xs: 6, md: 9 } }}>
             <Reveal delay={0.1}>

@@ -130,6 +130,13 @@ export default function AboutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requested, highlight, focus])
 
+  // Home 네트워크의 "About Me에서 자세히"(?focus=domains) → 전문 영역 네트워크 위치로
+  useEffect(() => {
+    if (focus !== 'domains') return
+    const t = window.setTimeout(() => document.getElementById('domains-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+    return () => window.clearTimeout(t)
+  }, [focus])
+
   const current = sections.find((s) => s.id === active) ?? sections[0]
   const project = allProjects(data, editMode).find((p) => p.id === projectId) ?? null
 

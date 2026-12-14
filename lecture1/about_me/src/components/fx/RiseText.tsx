@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
 import { motion, useInView, useReducedMotion } from 'motion/react'
-import { Fragment, useRef, type ElementType } from 'react'
+import { Fragment, useRef, type ElementType, type PointerEvent as RPointerEvent } from 'react'
 import { tokens } from '../../theme'
 
 /**
@@ -15,21 +15,22 @@ export function plainText(text: string): string {
   return text.replace(MARK, '$1')
 }
 
-type Word = { w: string; hl: boolean }
+/** hl: [[ ]] 안의 단어, key: 그 단어가 속한 키워드 전체 (여러 단어 키워드도 하나로) */
+type Word = { w: string; hl: boolean; key?: string }
 
 /** 한 줄을 단어 단위로 나누고, [[ ]] 안의 단어에는 강조 표시를 붙인다 */
 function tokenize(line: string): (Word | ' ')[] {
   const out: (Word | ' ')[] = []
   let last = 0
-  const push = (seg: string, hl: boolean) =>
+  const push = (seg: string, hl: boolean, key?: string) =>
     seg.split(/(\s+)/).forEach((p) => {
       if (!p) return
       if (/^\s+$/.test(p)) out.push(' ')
-      else out.push({ w: p, hl })
+      else out.push({ w: p, hl, key })
     })
   for (const m of line.matchAll(MARK)) {
     push(line.slice(last, m.index), false)
-    push(m[1], true)
+    push(m[1], true, m[1].trim())
     last = m.index! + m[0].length
   }
   push(line.slice(last), false)
@@ -40,7 +41,20 @@ function tokenize(line: string): (Word | ' ')[] {
  * 단어가 아래에서 위로 올라오며 드러나는 제목 (단어마다 overflow:hidden 마스크).
  * 화면에 들어올 때 한 번만. 스크린리더에는 원문 한 덩어리로 읽힌다.
  */
-export default function RiseText({ text, as = 'span', delay = 0, stagger = 0.05 }: { text: string; as?: ElementType; delay?: number; stagger?: number }) {
+export default function RiseText({
+  text,
+  as = 'span',
+  delay = 0,
+  stagger = 0.05,
+  onKeyword,
+}: {
+  text: string
+  as?: ElementType
+  delay?: number
+  stagger?: number
+  /** 키워드([[ ]]) 위에 마우스를 올리면 그 키워드, 벗어나면 null — Hero 네트워크 노드 강조 등에 쓴다 */
+  onKeyword?: (keyword: string | null) => void
+}) {
   const reduce = useReducedMotion()
   // 밑줄은 크기 0에서 시작해 자체 화면 감지가 불안정하므로, 제목 전체가 보이는지로 판단한다
   const ref = useRef<HTMLElement>(null)
@@ -73,7 +87,14 @@ export default function RiseText({ text, as = 'span', delay = 0, stagger = 0.05 
             if (t === ' ') return <span key={i}> </span>
             const d = delay + stagger * n++
             return (
-              <Box key={i} component="span" aria-hidden sx={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'top', pb: '0.1em', mb: '-0.1em', position: 'relative' }}>
+              <Box
+                key={i}
+                component="span"
+                aria-hidden
+                onPointerEnter={t.hl && onKeyword ? (e: RPointerEvent) => e.pointerType === 'mouse' && onKeyword(t.key ?? t.w) : undefined}
+                onPointerLeave={t.hl && onKeyword ? () => onKeyword(null) : undefined}
+                sx={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'top', pb: '0.1em', mb: '-0.1em', position: 'relative', cursor: t.hl && onKeyword ? 'default' : undefined }}
+              >
                 {reduce ? (
                   <span style={{ display: 'inline-block' }}>{t.w}</span>
                 ) : (

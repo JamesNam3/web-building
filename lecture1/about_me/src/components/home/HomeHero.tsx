@@ -14,7 +14,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
 import { isHttpUrl, isValidEmail } from '../../lib/image'
-import type { BasicInfo, Metric, ProjectItem, Skill } from '../../data/types'
+import type { BasicInfo, Domain, DomainId, DomainLink, Metric, ProjectItem, Skill } from '../../data/types'
 import { tokens } from '../../theme'
 import ContactActions from '../about/ContactActions'
 import { initialsOf } from '../about/ProfileHero'
@@ -22,7 +22,17 @@ import TiltAvatar from '../about/TiltAvatar'
 import Reveal from '../common/Reveal'
 import Magnetic from '../fx/Magnetic'
 import RiseText from '../fx/RiseText'
+import HeroNetwork from './HeroNetwork'
 import ProcessLine from './ProcessLine'
+
+/** CTA 화살표가 hover·focus 때 진행 방향으로 살짝 움직인다 */
+const ARROW_HOVER = {
+  '& .cta-arrow, & .cta-arrow-down': { transition: 'transform .3s cubic-bezier(.22,1,.36,1)' },
+  // 버튼을 감싼 상자에 줄 때(& .MuiButton-root)와 버튼 자신에 줄 때(&.MuiButton-root) 모두
+  '& .MuiButton-root:is(:hover, :focus-visible) .cta-arrow, &.MuiButton-root:is(:hover, :focus-visible) .cta-arrow': { transform: 'translateX(4px)' },
+  '& .MuiButton-root:is(:hover, :focus-visible) .cta-arrow-down': { transform: 'translateY(3px)' },
+  '@media (prefers-reduced-motion: reduce)': { '& .cta-arrow, & .cta-arrow-down': { transition: 'none' } },
+}
 
 /** 학력 중 가장 높은 학위(박사 → 석사 → 학사)를 짧게 */
 function topDegree(education: string[]) {
@@ -223,13 +233,19 @@ interface HeroProps {
   /** 공개 프로젝트 전체 — 4단계 그래픽에서 단계별 프로젝트로 보여 준다 */
   projects: ProjectItem[]
   onOpenProject: (id: string) => void
+  /** 전문 영역 네트워크 (About Me 의 domains / domainLinks) */
+  domains: Domain[]
+  links: DomainLink[]
+  /** 편집 모드 — 네트워크 움직임을 멈춘다 */
+  still?: boolean
 }
 
 /**
  * Home 첫 화면 (주 방문자: 기업 고객)
  * 사진·이름·직함 → 대형 메시지 → 소개 → 근거(경력·자격·개발 실적) → 상담 CTA → 기술 줄 → 대표 솔루션 → (아래) 프로필 패널
  */
-export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome, featured, solutionCount, projects, onOpenProject }: HeroProps) {
+export default memo(function HomeHero({ info, showProfile, metrics, tech, projectsOnHome, featured, solutionCount, projects, onOpenProject, domains, links, still = false }: HeroProps) {
+  const [highlight, setHighlight] = useState<DomainId | null>(null)
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
   const reduce = useReducedMotion()
@@ -237,6 +253,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
   const { scrollYProgress } = useScroll({ target: headRef, offset: ['start 15%', 'end start'] })
   const headOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.25])
   const headY = useTransform(scrollYProgress, [0, 1], [0, -36])
+  const headScale = useTransform(scrollYProgress, [0, 1], [1, 0.96])
   const degree = topDegree(info.education)
   const doctorate = degree.includes('박사') ? degree.replace(/^.*?(\S+ 박사)$/, '$1') : /ph\.?\s?d/i.test(degree) ? degree.replace(/,.*$/, '') : ''
   const eyebrow = [info.name, info.roles[0], doctorate].filter(Boolean).join(' · ')
@@ -257,9 +274,24 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
   const onConsult = () => {
     void navigator.clipboard?.writeText(email).then(() => setCopied(true), () => {})
   }
+  // 헤드라인 키워드([[경영]], [[AI]] …) → 같은 이름의 영역 노드를 네트워크에서 강조
+  const onKeyword = (k: string | null) => {
+    if (!k) return setHighlight(null)
+    const q = k.toLowerCase()
+    const d = domains.find((x) => [x.ko, x.label, x.id].some((n) => n && (n.toLowerCase() === q || n.toLowerCase().includes(q) || q.includes(n.toLowerCase()))))
+    setHighlight(d?.id ?? null)
+  }
   return (
     <Box>
-      <Box sx={{ textAlign: 'center', maxWidth: 1040, mx: 'auto' }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.05fr) minmax(0, 1fr)' },
+          gap: { xs: 5, md: 5, lg: 7 },
+          alignItems: 'center',
+        }}
+      >
+      <Box sx={{ textAlign: 'left', minWidth: 0 }}>
         <Reveal>
           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
             {info.photo ? (
@@ -272,24 +304,25 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
             </Typography>
           </Box>
         </Reveal>
-        <motion.div ref={headRef} style={reduce ? undefined : { opacity: headOpacity, y: headY }}>
+        <motion.div ref={headRef} style={reduce ? undefined : { opacity: headOpacity, y: headY, scale: headScale, transformOrigin: 'left top' }}>
         <Typography
           id="home-title"
           component="h1"
-          sx={{ fontSize: { xs: 34, sm: 50, md: 68 }, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: { xs: 1.2, md: 1.12 }, mt: { xs: 2, md: 2.5 }, textWrap: 'balance' }}
+          sx={{ fontSize: { xs: 34, sm: 46, md: 48, lg: 58 }, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: { xs: 1.2, md: 1.14 }, mt: { xs: 2, md: 2.5 }, textWrap: 'balance', color: tokens.navy }}
         >
-          <RiseText text={info.tagline} delay={0.05} />
+          <RiseText text={info.tagline} delay={0.05} onKeyword={domains.length ? onKeyword : undefined} />
         </Typography>
         <Reveal delay={0.35}>
-          <Typography sx={{ fontSize: { xs: 16.5, md: 19 }, color: tokens.ink2, mt: { xs: 2.5, md: 3 }, maxWidth: 720, mx: 'auto', lineHeight: 1.75 }}>{info.intro}</Typography>
+          <Typography sx={{ fontSize: { xs: 16.5, md: 18 }, color: tokens.ink2, mt: { xs: 2.5, md: 3 }, maxWidth: 620, lineHeight: 1.75 }}>{info.intro}</Typography>
         </Reveal>
         </motion.div>
         {proof.length > 0 && (
           <Reveal delay={0.4}>
-            <Box component="ul" aria-label={tr('핵심 경력', 'Key experience')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: { xs: 2, md: 3.5 }, rowGap: 1 }}>
-              {proof.map((p, i) => (
-                <Box component="li" key={p.key} sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: { xs: 15, md: 16.5 }, color: tokens.ink2, '&::before': i > 0 ? { content: '"·"', color: tokens.lineStrong, mr: 2.5, display: { xs: 'none', sm: 'inline' } } : undefined }}>
-                  <Box component="strong" sx={{ fontWeight: 700, color: tokens.ink }}>{p.strong}</Box>
+            <Box component="ul" aria-label={tr('핵심 경력', 'Key experience')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 3, display: 'flex', flexWrap: 'wrap', columnGap: { xs: 2, md: 2.5 }, rowGap: 1 }}>
+              {proof.map((p) => (
+                // 줄이 바뀌어도 줄 앞에 구분점이 남지 않도록, 구분점 대신 항목마다 작은 네이비 사각 표시
+                <Box component="li" key={p.key} sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, fontSize: { xs: 15, md: 15.5 }, color: tokens.ink2, '&::before': { content: '""', width: 5, height: 5, borderRadius: '1px', bgcolor: tokens.indigo, alignSelf: 'center', mr: 0.25 } }}>
+                  <Box component="strong" sx={{ fontWeight: 700, color: tokens.navy }}>{p.strong}</Box>
                   {p.text}
                 </Box>
               ))}
@@ -297,31 +330,40 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           </Reveal>
         )}
         <Reveal delay={0.46}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1.5, mt: 4 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 4, ...ARROW_HOVER }}>
             {isValidEmail(email) ? (
               <Magnetic>
-                <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />}>
+                <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />} endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} data-cursor={tr('메일 쓰기', 'Write')}>
                   {tr('AI 도입 상담하기', 'Talk about AI for your business')}
                 </Button>
               </Magnetic>
             ) : (
               isHttpUrl(info.linkedin) && (
                 <Magnetic>
-                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="contained" size="large">
+                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="contained" size="large" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />}>
                     {tr('AI 도입 상담하기 (LinkedIn)', 'Talk about AI (LinkedIn)')}
                   </Button>
                 </Magnetic>
               )
             )}
             <Magnetic>
-              <Button onClick={goProjects} variant="outlined" size="large" endIcon={<ArrowDownwardRoundedIcon />}>
+              <Button onClick={goProjects} variant="outlined" size="large" endIcon={<ArrowDownwardRoundedIcon className="cta-arrow-down" />} data-cursor={tr('사례 보기', 'View')}>
                 {tr('개발 사례 보기', 'See my work')}
               </Button>
             </Magnetic>
           </Box>
-          <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.muted, '&:hover': { color: tokens.ink, bgcolor: 'transparent' } }}>
+          <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={{ mt: 1.5, ml: -1, color: tokens.muted, ...ARROW_HOVER, '&:hover': { color: tokens.navy, bgcolor: 'transparent' } }}>
             {tr('About Me 자세히 보기', 'More about me')}
           </Button>
+        </Reveal>
+      </Box>
+      {/* 오른쪽: 전문 영역 네트워크 */}
+      <Reveal delay={0.25}>
+        <HeroNetwork domains={domains} links={links} projects={projects} onOpenProject={onOpenProject} highlight={highlight} still={still} />
+      </Reveal>
+      </Box>
+      <Box sx={{ textAlign: 'center' }}>
+        <Reveal delay={0.1}>
           <ProcessLine info={info} projects={projects} tech={tech} onOpenProject={onOpenProject} />
           {!showProfile && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
