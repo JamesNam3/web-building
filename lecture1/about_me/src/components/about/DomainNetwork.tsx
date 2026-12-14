@@ -74,7 +74,7 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
                 y1={a[1]}
                 x2={b[0]}
                 y2={b[1]}
-                stroke={on ? tokens.ink : tokens.lineStrong}
+                stroke={on ? tokens.navy : tokens.lineStrong}
                 strokeWidth={on ? 1.6 : 1}
                 strokeDasharray={on ? undefined : '3 5'}
                 style={{ transition: 'stroke .25s, stroke-width .25s' }}
@@ -86,7 +86,7 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
                 fontSize={12.5}
                 fontFamily={tokens.sans}
                 fontWeight={600}
-                fill={on ? tokens.ink : tokens.muted}
+                fill={on ? tokens.navy : tokens.muted}
                 style={{ transition: 'opacity .25s', opacity: on ? 1 : 0.55, paintOrder: 'stroke' }}
                 stroke={tokens.bg}
                 strokeWidth={5}
@@ -126,12 +126,12 @@ export default function DomainNetwork({ domains, links }: { domains: Domain[]; l
                 animate={{ scale: lit ? 1.06 : 1 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 style={{ transformOrigin: `${x}px ${y}px`, transformBox: 'view-box' }}
-                fill={selected ? tokens.ink : tokens.surface}
-                stroke={selected ? tokens.ink : lit ? tokens.ink : tokens.lineStrong}
+                fill={selected ? tokens.navy : tokens.surface}
+                stroke={selected ? tokens.navy : lit ? tokens.navy : tokens.lineStrong}
                 strokeWidth={1.4}
               />
-              <circle cx={x} cy={y - r + 12} r={4} fill={DOMAIN_COLOR[d.id]} stroke={selected ? tokens.ink : 'none'} />
-              <text x={x} y={y + 2} textAnchor="middle" fontSize={hub ? 17 : 15} fontWeight={700} fontFamily={tokens.sans} fill={selected ? tokens.bg : tokens.ink}>
+              <circle cx={x} cy={y - r + 12} r={4} fill={DOMAIN_COLOR[d.id]} stroke={selected ? tokens.navy : 'none'} />
+              <text x={x} y={y + 2} textAnchor="middle" fontSize={hub ? 17 : 15} fontWeight={700} fontFamily={tokens.sans} fill={selected ? tokens.bg : tokens.navy}>
                 {d.ko.length > 5 ? d.ko.replace(' 개발', '') : d.ko}
               </text>
               <text x={x} y={y + 19} textAnchor="middle" fontSize={10.5} fontFamily={tokens.mono} fill={selected ? 'rgba(255,255,255,0.75)' : tokens.muted}>
