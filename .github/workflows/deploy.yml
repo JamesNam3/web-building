@@ -71,10 +71,10 @@ jobs:
 
       - name: Combine sites
         run: |
-          mkdir -p _site/mini_sns _site/about_me
-          cp -r lecture1/my-community/dist/. _site/
+          mkdir -p _site/community _site/mini_sns
+          cp -r lecture1/about_me/dist/. _site/
+          cp -r lecture1/my-community/dist/. _site/community/
           cp -r lecture1/mini_sns/dist/. _site/mini_sns/
-          cp -r lecture1/about_me/dist/. _site/about_me/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
