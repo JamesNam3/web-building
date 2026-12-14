@@ -79,10 +79,20 @@ export interface PrincipleItem {
 export type ProjectStatus = '연구 중' | '개발 중' | '운영 중' | '완료'
 export const PROJECT_STATUSES: ProjectStatus[] = ['연구 중', '개발 중', '운영 중', '완료']
 
+/** 화면 이미지 위의 설명 점 — 위치는 이미지 기준 % (0~100) */
+export interface Hotspot {
+  id: string
+  x: number
+  y: number
+  label: string
+}
+
 export interface ProjectImage {
   id: string
   src: string
   caption: string
+  /** 관리자가 직접 찍은 설명 점. 없으면 표시하지 않는다 */
+  hotspots?: Hotspot[]
 }
 
 export interface ProjectItem {

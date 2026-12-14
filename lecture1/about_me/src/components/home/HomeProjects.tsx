@@ -1,49 +1,185 @@
 import { tr } from '../../i18n'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Card from '@mui/material/Card'
-import Chip from '@mui/material/Chip'
-import Typography from '@mui/material/Typography'
 import ButtonBase from '@mui/material/ButtonBase'
+import Typography from '@mui/material/Typography'
 import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
 import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined'
 import ZoomInRoundedIcon from '@mui/icons-material/ZoomInRounded'
-import { memo } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { memo, useRef, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import type { ProjectItem, Skill } from '../../data/types'
 import { tokens } from '../../theme'
+import Hotspots, { validHotspots } from '../common/Hotspots'
 import Reveal from '../common/Reveal'
 import { StatusChip } from '../sections/Projects'
 import Magnetic from '../fx/Magnetic'
 
-/** 화면 이미지가 아직 없을 때의 띠 — 실제 화면처럼 보이지 않도록 기술 스택만 담은 얇은 표지 */
+/** 화면 이미지가 아직 없을 때의 표지 — 실제 화면처럼 보이지 않도록 번호와 기술 스택만 */
 function TypeCover({ project, index }: { project: ProjectItem; index: number }) {
   return (
     <Box
       aria-hidden
       sx={{
-        height: { xs: 120, md: 160 },
-        borderRadius: 3,
-        px: 2,
+        aspectRatio: '16 / 9',
+        borderRadius: '12px',
+        p: { xs: 2, md: 3 },
         display: 'flex',
+        flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: 2,
-        alignItems: 'flex-end',
-        pb: 2,
-        bgcolor: '#08080A',
+        bgcolor: tokens.darkSurface,
         color: '#fff',
-        backgroundImage:
-          'linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(180deg, transparent 10%, rgba(70,70,140,0.55) 100%)',
-        backgroundSize: '56px 100%, 100% 100%',
+        border: '1px solid rgba(255,255,255,0.08)',
+        backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1.2px), radial-gradient(90% 80% at 100% 100%, rgba(91,91,214,0.45), transparent 60%)',
+        backgroundSize: '22px 22px, 100% 100%',
         overflow: 'hidden',
       }}
     >
-      <Typography className="mono" sx={{ fontSize: 36, fontWeight: 500, color: '#fff', lineHeight: 1 }}>
-        {String(index + 1).padStart(2, '0')}
-      </Typography>
-      <Typography className="mono" sx={{ fontSize: 11.5, opacity: 0.7, textAlign: 'right' }}>
-        {project.techStack.slice(0, 3).join(' · ')}
-      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
+        <Typography className="mono" sx={{ fontSize: 12, opacity: 0.6 }}>
+          {project.subtitle}
+        </Typography>
+        <Typography sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 12, opacity: 0.6, flexShrink: 0 }}>
+          <ImageOutlinedIcon sx={{ fontSize: 15 }} /> {tr('화면 준비 중', 'Screens coming soon')}
+        </Typography>
+      </Box>
+      <Box>
+        <Typography className="mono" sx={{ fontSize: { xs: 40, md: 56 }, fontWeight: 500, lineHeight: 1, color: tokens.indigo }}>
+          {String(index + 1).padStart(2, '0')}
+        </Typography>
+        <Typography className="mono" sx={{ fontSize: 12, opacity: 0.7, mt: 1.5 }}>
+          {project.techStack.slice(0, 4).join(' · ')}
+        </Typography>
+      </Box>
+    </Box>
+  )
+}
+
+interface RowProps {
+  project: ProjectItem
+  index: number
+  skills: Skill[]
+  onOpen: (id: string) => void
+  onOpenImages: (id: string) => void
+}
+
+/** 프로젝트 한 줄 — 큰 화면(설명 점 포함) + 설명. 데스크톱에서 좌우를 번갈아 놓는다 */
+function ShowcaseRow({ project: p, index, skills, onOpen, onOpenImages }: RowProps) {
+  const reduce = useReducedMotion()
+  const ref = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState<string | null>(null)
+  const cover = p.images[0]
+  const spots = validHotspots(cover?.hotspots)
+  // 스크롤할 때 화면이 살짝 느리게 따라오는 깊이감 (동작 줄이기면 끔)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const y = useTransform(scrollYProgress, [0, 1], [36, -36])
+  const flip = index % 2 === 1
+  // 설명 점이 있으면 그 설명을, 없으면 핵심 기능을 번호 목록으로
+  const points = spots.length ? spots.map((h) => ({ id: h.id, text: h.label })) : p.features.slice(0, 4).map((f, i) => ({ id: `f-${i}`, text: f }))
+
+  return (
+    <Box
+      ref={ref}
+      component="article"
+      aria-labelledby={`hp-${p.id}`}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', md: flip ? 'minmax(0, 1fr) minmax(0, 1.35fr)' : 'minmax(0, 1.35fr) minmax(0, 1fr)' },
+        gap: { xs: 3, md: 6 },
+        alignItems: 'center',
+      }}
+    >
+      {/* 화면 */}
+      <Box sx={{ order: { md: flip ? 2 : 1 }, minWidth: 0 }}>
+        <motion.div style={reduce ? undefined : { y }}>
+          {cover ? (
+            <Box sx={{ position: 'relative', borderRadius: '12px', bgcolor: tokens.darkSurface, p: { xs: 0.75, md: 1 }, border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 40px 80px -40px rgba(0,0,0,0.7)' }}>
+              {/* 창 막대 — 실제 서비스 화면임을 알려 주는 얇은 틀 */}
+              <Box aria-hidden sx={{ display: 'flex', gap: 0.6, px: 0.75, pb: { xs: 0.75, md: 1 } }}>
+                {[0, 1, 2].map((k) => (
+                  <Box key={k} sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: 'rgba(255,255,255,0.18)' }} />
+                ))}
+              </Box>
+              <Box sx={{ position: 'relative', borderRadius: '8px', overflow: spots.length ? 'visible' : 'hidden' }}>
+                <Box component="img" src={cover.src} alt={cover.caption || tr(`${p.title} 화면`, `${p.title} screen`)} loading="lazy" decoding="async" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', objectPosition: 'top left', borderRadius: '8px' }} />
+                <Hotspots hotspots={spots} active={active} onActive={setActive} />
+                <ButtonBase
+                  onClick={() => onOpenImages(p.id)}
+                  aria-label={tr(`${p.title} 화면 ${p.images.length}장 크게 보기`, `View ${p.images.length} ${p.title} screens`)}
+                  data-cursor={tr('확대', 'Zoom')}
+                  sx={{ position: 'absolute', right: 10, bottom: 10, zIndex: 4, gap: 0.5, px: 1.1, py: 0.5, borderRadius: '6px', bgcolor: 'rgba(10,16,36,0.82)', color: '#fff', fontSize: 12, fontFamily: tokens.mono, transition: 'background-color .2s', '&:hover': { bgcolor: tokens.navy } }}
+                >
+                  <ZoomInRoundedIcon sx={{ fontSize: 15 }} /> {p.images.length}
+                </ButtonBase>
+              </Box>
+            </Box>
+          ) : (
+            <TypeCover project={p} index={index} />
+          )}
+        </motion.div>
+      </Box>
+
+      {/* 설명 */}
+      <Box sx={{ order: { md: flip ? 1 : 2 }, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, flexWrap: 'wrap' }}>
+          <Typography className="mono" sx={{ fontSize: 13, color: tokens.indigo, fontWeight: 600 }}>
+            {String(index + 1).padStart(2, '0')}
+          </Typography>
+          <StatusChip status={p.status} onDark />
+        </Box>
+        <Typography id={`hp-${p.id}`} component="h3" sx={{ fontSize: { xs: 28, md: 40 }, fontWeight: 600, letterSpacing: '-0.04em', lineHeight: 1.1, mt: 1.5 }}>
+          {p.title}
+        </Typography>
+        <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', mt: 0.75 }}>{p.subtitle}</Typography>
+        <Typography sx={{ fontSize: { xs: 15.5, md: 17 }, color: 'rgba(255,255,255,0.88)', mt: 2, lineHeight: 1.7 }}>{p.summary}</Typography>
+
+        {points.length > 0 && (
+          <Box component="ol" aria-label={spots.length ? tr('화면 설명', 'Screen notes') : tr('핵심 기능', 'Key features')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 2.5, display: 'grid', gap: 0.5 }}>
+            {points.map((pt, i) => {
+              const on = active === pt.id
+              return (
+                <Box
+                  component="li"
+                  key={pt.id}
+                  onPointerEnter={spots.length ? () => setActive(pt.id) : undefined}
+                  onPointerLeave={spots.length ? () => setActive(null) : undefined}
+                  sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, py: 0.75, px: 1, mx: -1, borderRadius: '8px', fontSize: 14.5, color: on ? '#fff' : 'rgba(255,255,255,0.72)', bgcolor: on ? 'rgba(255,255,255,0.07)' : 'transparent', transition: 'background-color .2s, color .2s' }}
+                >
+                  <Box component="span" className="mono" sx={{ fontSize: 12, fontWeight: 700, color: on ? tokens.accent : tokens.indigo, flexShrink: 0, transition: 'color .2s' }}>
+                    {String(i + 1).padStart(2, '0')}
+                  </Box>
+                  {pt.text}
+                </Box>
+              )
+            })}
+          </Box>
+        )}
+
+        {skills.length > 0 && (
+          <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.6)', mt: 2 }}>
+            {tr('관련 역량', 'Related skills')} · <Box component="span" sx={{ color: 'rgba(255,255,255,0.88)', fontWeight: 600 }}>{skills.map((s) => s.name).join(', ')}</Box>
+          </Typography>
+        )}
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1.5 }}>
+          {p.techStack.slice(0, 6).map((t) => (
+            <Box key={t} component="span" className="mono" sx={{ fontSize: 11.5, px: 1, py: 0.35, borderRadius: '6px', color: 'rgba(255,255,255,0.85)', border: '1px solid rgba(255,255,255,0.18)' }}>
+              {t}
+            </Box>
+          ))}
+        </Box>
+        <ButtonBase
+          onClick={() => onOpen(p.id)}
+          aria-label={tr(`${p.title} 상세 보기`, `View ${p.title} details`)}
+          data-cursor={tr('열기', 'Open')}
+          sx={{ mt: 3, gap: 1.25, fontSize: 16, fontWeight: 500, color: '#fff', borderRadius: '8px', '&:hover .arrow': { transform: 'rotate(45deg)', bgcolor: tokens.accent } }}
+        >
+          {tr('기능과 구조 자세히 보기', 'See how it works')}
+          <Box className="arrow" aria-hidden sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', color: tokens.navy, display: 'grid', placeItems: 'center', transition: 'transform .3s, background-color .3s' }}>
+            <NorthEastRoundedIcon sx={{ fontSize: 17 }} />
+          </Box>
+        </ButtonBase>
+      </Box>
     </Box>
   )
 }
@@ -56,80 +192,21 @@ interface Props {
   onOpenImages: (id: string) => void
 }
 
+/** 프로젝트 쇼케이스 — 어두운 띠 안에서 프로젝트를 큰 화면 + 설명 줄로 하나씩 */
 export default memo(function HomeProjects({ projects, skillsOf, total, onOpen, onOpenImages }: Props) {
   return (
     <Box>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 2, md: 3 } }}>
-        {projects.map((p, i) => {
-          const cover = p.images[0]
-          const skills = skillsOf(p.id).slice(0, 4)
-          return (
-            <Reveal key={p.id} delay={Math.min(i * 0.05, 0.2)}>
-              <Card component="article" aria-labelledby={`hp-${p.id}`} sx={{ height: '100%', p: { xs: 2, md: 2.5 }, display: 'flex', flexDirection: 'column', bgcolor: tokens.darkSurface, color: '#fff', border: '1px solid rgba(255,255,255,0.08)', borderRadius: { xs: 4, md: 5 }, transition: 'border-color .25s, transform .35s cubic-bezier(.22,1,.36,1)', '&:hover': { borderColor: 'rgba(255,255,255,0.22)', transform: 'translateY(-4px)' } }}>
-                {cover ? (
-                  <Box
-                    component="button"
-                    type="button"
-                    onClick={() => onOpenImages(p.id)}
-                    aria-label={tr(`${p.title} 화면 ${p.images.length}장 크게 보기`, `View ${p.images.length} ${p.title} screens`)}
-                    data-cursor={tr('확대', 'Zoom')}
-                    sx={{ position: 'relative', p: 0, border: 0, borderRadius: 3, overflow: 'hidden', cursor: 'zoom-in', bgcolor: tokens.surfaceSunken, '&:hover img': { transform: 'scale(1.04)' } }}
-                  >
-                    <Box component="img" src={cover.src} alt="" loading="lazy" decoding="async" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
-                    <Box sx={{ position: 'absolute', right: 8, bottom: 8, display: 'inline-flex', alignItems: 'center', gap: 0.5, px: 1, py: 0.4, borderRadius: 1, bgcolor: 'rgba(0,0,0,0.78)', color: '#fff', fontSize: 12, fontFamily: tokens.mono }}>
-                      <ZoomInRoundedIcon sx={{ fontSize: 15 }} /> {p.images.length}
-                    </Box>
-                  </Box>
-                ) : (
-                  <TypeCover project={p} index={i} />
-                )}
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 2 }}>
-                  <StatusChip status={p.status} />
-                  {!cover && (
-                    <Typography sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, fontSize: 12, color: 'rgba(255,255,255,0.62)' }}>
-                      <ImageOutlinedIcon sx={{ fontSize: 15 }} /> {tr('화면 이미지 준비 중', 'Screenshots coming soon')}
-                    </Typography>
-                  )}
-                </Box>
-                <Typography id={`hp-${p.id}`} component="h3" sx={{ fontSize: { xs: 24, md: 30 }, fontWeight: 500, letterSpacing: '-0.035em', lineHeight: 1.15, mt: 1.5 }}>
-                  {p.title}
-                </Typography>
-                <Typography sx={{ fontSize: 14, color: 'rgba(255,255,255,0.62)', mt: 0.5 }}>
-                  {p.subtitle}
-                </Typography>
-                <Typography sx={{ fontSize: 16, color: 'rgba(255,255,255,0.88)', mt: 1.5, lineHeight: 1.65 }}>{p.summary}</Typography>
-                <Box component="ul" aria-label={tr('핵심 기능', 'Key features')} sx={{ m: 0, mt: 1.5, pl: 2.25, display: 'grid', gap: 0.4, fontSize: 14, color: 'rgba(255,255,255,0.62)', '& li::marker': { color: tokens.accent } }}>
-                  {p.features.slice(0, 3).map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </Box>
-                {skills.length > 0 && (
-                  <Typography sx={{ fontSize: 12.5, color: 'rgba(255,255,255,0.62)', mt: 1.75 }}>
-                    {tr('관련 역량', 'Related skills')} · <Box component="span" sx={{ color: 'rgba(255,255,255,0.88)', fontWeight: 600 }}>{skills.map((s) => s.name).join(', ')}</Box>
-                  </Typography>
-                )}
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 1.5 }}>
-                  {p.techStack.slice(0, 5).map((t) => (
-                    <Chip key={t} label={t} size="small" variant="outlined" sx={{ fontFamily: tokens.mono, fontSize: 11.5, color: 'rgba(255,255,255,0.88)', borderColor: 'rgba(255,255,255,0.2)' }} />
-                  ))}
-                </Box>
-                <Box sx={{ mt: 'auto', pt: 2 }}>
-                  <ButtonBase onClick={() => onOpen(p.id)} aria-label={tr(`${p.title} 상세 보기`, `View ${p.title} details`)} sx={{ gap: 1.25, fontSize: 16, fontWeight: 500, color: '#fff', borderRadius: 999, '&:hover .arrow': { transform: 'rotate(45deg)' } }}>
-                    {tr('상세 보기', 'View details')}
-                    <Box className="arrow" aria-hidden sx={{ width: 34, height: 34, borderRadius: '50%', bgcolor: '#fff', color: tokens.ink, display: 'grid', placeItems: 'center', transition: 'transform .3s' }}>
-                      <NorthEastRoundedIcon sx={{ fontSize: 17 }} />
-                    </Box>
-                  </ButtonBase>
-                </Box>
-              </Card>
-            </Reveal>
-          )
-        })}
+      <Box sx={{ display: 'grid', gap: { xs: 9, md: 14 } }}>
+        {projects.map((p, i) => (
+          <Reveal key={p.id} delay={0.05}>
+            <ShowcaseRow project={p} index={i} skills={skillsOf(p.id).slice(0, 4)} onOpen={onOpen} onOpenImages={onOpenImages} />
+          </Reveal>
+        ))}
       </Box>
       {total > projects.length && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 6, md: 9 } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 8, md: 12 } }}>
           <Magnetic>
-            <Button component={RouterLink} to="/about?section=projects" variant="outlined" size="large" sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.32)', px: { xs: 4, md: 6 }, py: { xs: 1.75, md: 2.5 }, fontSize: { xs: 17, md: 22 }, fontWeight: 500, '&:hover': { borderColor: '#fff', bgcolor: '#fff', color: tokens.ink } }}>
+            <Button component={RouterLink} to="/about?section=projects" variant="outlined" size="large" sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.32)', px: { xs: 4, md: 6 }, py: { xs: 1.75, md: 2.5 }, fontSize: { xs: 17, md: 22 }, fontWeight: 500, '&:hover': { borderColor: '#fff', bgcolor: '#fff', color: tokens.navy } }}>
               {tr('전체 프로젝트 보기', 'View all projects')} ({total})
             </Button>
           </Magnetic>

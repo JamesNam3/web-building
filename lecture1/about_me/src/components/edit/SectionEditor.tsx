@@ -22,7 +22,7 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import UploadRoundedIcon from '@mui/icons-material/UploadRounded'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useAboutMe } from '../../context/AboutMeContext'
-import { PROJECT_STATUSES, type LinkItem, type ProjectImage, type Section, type SectionKind } from '../../data/types'
+import { PROJECT_STATUSES, type Hotspot, type LinkItem, type ProjectImage, type Section, type SectionKind } from '../../data/types'
 import { isHttpUrl } from '../../lib/image'
 import { uploadImageFile } from '../../lib/upload'
 import { tokens } from '../../theme'
@@ -102,6 +102,47 @@ function LinksField({ value, onChange }: { value: LinkItem[]; onChange: (v: Link
   )
 }
 
+const MAX_HOTSPOTS = 6
+
+/** 이미지 위를 눌러 설명 점을 찍는다 — 위치는 이미지 기준 %, 설명이 빈 점은 방문자에게 보이지 않는다 */
+function HotspotEditor({ image, onChange }: { image: ProjectImage; onChange: (hotspots: Hotspot[]) => void }) {
+  const spots = image.hotspots ?? []
+  const add = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (spots.length >= MAX_HOTSPOTS) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = Math.round(((e.clientX - r.left) / r.width) * 1000) / 10
+    const y = Math.round(((e.clientY - r.top) / r.height) * 1000) / 10
+    onChange([...spots, { id: newId('hs'), x, y, label: '' }])
+  }
+  return (
+    <Box sx={{ display: 'grid', gap: 1, p: 1.5, borderRadius: '10px', bgcolor: tokens.mist, border: `1px solid ${tokens.line}` }}>
+      <Typography variant="caption" sx={{ color: tokens.muted }}>
+        이미지를 누르면 그 위치에 설명 점이 생겨요 (최대 {MAX_HOTSPOTS}개). 설명을 비워 두면 방문자에게는 보이지 않아요. Home 쇼케이스는 첫 장의 점만 써요.
+      </Typography>
+      <Box onClick={add} sx={{ position: 'relative', width: '100%', maxWidth: 560, mx: 'auto', cursor: spots.length >= MAX_HOTSPOTS ? 'not-allowed' : 'crosshair', borderRadius: '8px', overflow: 'hidden', userSelect: 'none' }}>
+        {/* Home 쇼케이스와 같은 16:9 자르기로 보여 줘야 위치가 맞는다 */}
+        <Box component="img" src={image.src} alt="" draggable={false} sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', objectPosition: 'top left' }} />
+        {spots.map((h, i) => (
+          <Box key={h.id} aria-hidden sx={{ position: 'absolute', left: `${h.x}%`, top: `${h.y}%`, transform: 'translate(-50%, -50%)', width: 24, height: 24, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: h.label.trim() ? tokens.navy : tokens.muted, color: '#fff', border: '2px solid #fff', fontSize: 11, fontWeight: 700, fontFamily: tokens.mono, pointerEvents: 'none' }}>
+            {i + 1}
+          </Box>
+        ))}
+      </Box>
+      {spots.map((h, i) => (
+        <Box key={h.id} sx={{ display: 'grid', gridTemplateColumns: '28px 1fr auto', gap: 1, alignItems: 'center' }}>
+          <Typography className="mono" sx={{ fontSize: 12, fontWeight: 700, color: tokens.navy }}>
+            {String(i + 1).padStart(2, '0')}
+          </Typography>
+          <TextField size="small" label={`설명 ${i + 1}`} placeholder="예: 평가 근거가 문서 원문과 연결돼요" value={h.label} onChange={(e) => onChange(spots.map((x) => (x.id === h.id ? { ...x, label: e.target.value } : x)))} />
+          <IconButton aria-label={`설명 점 ${i + 1} 삭제`} onClick={() => onChange(spots.filter((x) => x.id !== h.id))}>
+            <DeleteOutlineRoundedIcon />
+          </IconButton>
+        </Box>
+      ))}
+    </Box>
+  )
+}
+
 function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v: ProjectImage[]) => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const latest = useRef(value)
@@ -109,6 +150,7 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
   const [url, setUrl] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [spotsFor, setSpotsFor] = useState<string | null>(null)
 
   const onFiles = async (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
@@ -146,7 +188,8 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
         {LABELS.images} — 첫 장이 Home 카드 표지가 돼요. 파일은 Supabase Storage 에 올라가고(브라우저 모드에선 이 브라우저에 저장), 캡션은 뷰어 설명으로 나와요.
       </Typography>
       {value.map((img, i) => (
-        <Box key={img.id} sx={{ display: 'grid', gridTemplateColumns: '72px 1fr auto', gap: 1.25, alignItems: 'center' }}>
+        <Box key={img.id} sx={{ display: 'grid', gap: 1 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: '72px 1fr auto auto', gap: 1.25, alignItems: 'center' }}>
           <Box component="img" src={img.src} alt="" sx={{ width: 72, height: 48, objectFit: 'cover', borderRadius: 1, border: `1px solid ${tokens.line}` }} />
           <TextField
             size="small"
@@ -154,9 +197,14 @@ function ImagesField({ value, onChange }: { value: ProjectImage[]; onChange: (v:
             value={img.caption}
             onChange={(e) => onChange(value.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))}
           />
+          <Button size="small" variant={spotsFor === img.id ? 'contained' : 'outlined'} onClick={() => setSpotsFor(spotsFor === img.id ? null : img.id)} sx={{ whiteSpace: 'nowrap' }}>
+            설명 점 {img.hotspots?.length ? `(${img.hotspots.length})` : ''}
+          </Button>
           <IconButton aria-label="이미지 삭제" onClick={() => onChange(value.filter((_, j) => j !== i))}>
             <DeleteOutlineRoundedIcon />
           </IconButton>
+        </Box>
+        {spotsFor === img.id && <HotspotEditor image={img} onChange={(hotspots) => onChange(value.map((x, j) => (j === i ? { ...x, hotspots } : x)))} />}
         </Box>
       ))}
       <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={onFiles} />

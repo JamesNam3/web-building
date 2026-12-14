@@ -164,15 +164,17 @@ function FeaturedSolution({ project, onOpen }: { project: ProjectItem; onOpen: (
         gap: { xs: 2.5, md: 4 },
         alignItems: 'center',
         p: { xs: 2, md: 2.5 },
-        borderRadius: { xs: 4, md: 5 },
-        bgcolor: tokens.surfaceSunken,
-        color: tokens.ink,
+        borderRadius: '16px',
+        bgcolor: tokens.mist,
+        border: `1px solid ${tokens.line}`,
+        color: tokens.navy,
       }}
     >
       <ButtonBase
         onClick={() => onOpen(project.id)}
         aria-label={tr(`${project.title} 자세히 보기`, `View ${project.title} details`)}
-        sx={{ display: 'block', width: '100%', borderRadius: 3, overflow: 'hidden', color: '#fff', '&:hover img': { transform: 'scale(1.03)' } }}
+        data-cursor={tr('열기', 'Open')}
+        sx={{ display: 'block', width: '100%', borderRadius: '10px', overflow: 'hidden', color: '#fff', '&:hover img': { transform: 'scale(1.03)' } }}
       >
         {cover ? (
           <Box component="img" src={cover.src} alt={cover.caption || project.title} loading="lazy" decoding="async" sx={{ display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} />
@@ -185,9 +187,9 @@ function FeaturedSolution({ project, onOpen }: { project: ProjectItem; onOpen: (
               flexDirection: 'column',
               justifyContent: 'space-between',
               p: { xs: 2, md: 3 },
-              bgcolor: '#08080A',
-              backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(180deg, transparent 20%, rgba(70,70,140,0.6) 100%)',
-              backgroundSize: '56px 100%, 100% 100%',
+              bgcolor: tokens.navy,
+              backgroundImage: 'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1.2px), radial-gradient(90% 80% at 100% 100%, rgba(91,91,214,0.5), transparent 60%)',
+              backgroundSize: '22px 22px, 100% 100%',
             }}
           >
             <Typography className="mono" sx={{ fontSize: 12, opacity: 0.6, textAlign: 'left' }}>
@@ -220,7 +222,7 @@ function FeaturedSolution({ project, onOpen }: { project: ProjectItem; onOpen: (
             ))}
           </Box>
         )}
-        <Button onClick={() => onOpen(project.id)} endIcon={<NorthEastRoundedIcon />} sx={{ mt: 2, px: 0, color: tokens.ink, fontWeight: 600, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}>
+        <Button onClick={() => onOpen(project.id)} endIcon={<NorthEastRoundedIcon />} sx={{ mt: 2, px: 0, color: tokens.navy, fontWeight: 600, '&:hover': { bgcolor: 'transparent', textDecoration: 'underline' } }}>
           {tr('기능과 구조 자세히 보기', 'See how it works')}
         </Button>
       </Box>

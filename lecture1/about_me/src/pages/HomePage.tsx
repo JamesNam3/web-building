@@ -144,7 +144,7 @@ export default function HomePage() {
             <Reveal delay={0.04}>{render(s)}</Reveal>
           </Container>
         )
-        // 프로젝트는 Cuberto 처럼 화면 너비 전체를 쓰는 검은 띠 (모서리를 크게 둥글린 면)
+        // 프로젝트는 화면 너비 전체를 쓰는 딥 네이비 띠 (모서리는 절제해서)
         return dark ? (
           <Box
             key={s.id}
@@ -153,7 +153,7 @@ export default function HomePage() {
             tabIndex={-1}
             aria-label={s.title}
             data-theme="dark"
-            sx={{ mt: { xs: 10, md: 16 }, outline: 'none', bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px', md: '56px' }, py: { xs: 8, md: 14 } }}
+            sx={{ mt: { xs: 10, md: 16 }, outline: 'none', bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '16px', md: '24px' }, py: { xs: 8, md: 14 } }}
           >
             {body}
           </Box>
@@ -171,7 +171,7 @@ export default function HomePage() {
         </Container>
       )}
 
-      <Box component="section" aria-labelledby="cta-title" data-theme="dark" sx={{ mt: { xs: 12, md: 18 }, bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '28px 28px 0 0', md: '56px 56px 0 0' }, pt: { xs: 9, md: 16 }, pb: { xs: 8, md: 12 } }}>
+      <Box component="section" aria-labelledby="cta-title" data-theme="dark" sx={{ mt: { xs: 12, md: 18 }, bgcolor: tokens.dark, color: '#fff', borderRadius: { xs: '16px 16px 0 0', md: '24px 24px 0 0' }, pt: { xs: 9, md: 16 }, pb: { xs: 8, md: 12 } }}>
         <Container maxWidth="lg">
           <Typography component="p" sx={{ fontSize: 13, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: 0.6 }}>
             Let’s talk

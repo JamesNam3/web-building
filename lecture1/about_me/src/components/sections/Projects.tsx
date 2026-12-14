@@ -30,8 +30,21 @@ const STATUS_STYLE: Record<ProjectStatus, { bg: string; fg: string }> = {
   완료: { bg: tokens.surfaceSunken, fg: tokens.ink2 },
 }
 
-export function StatusChip({ status }: { status: ProjectStatus }) {
+/** 어두운 바탕용 상태 점 색 */
+const STATUS_DOT: Record<ProjectStatus, string> = { '연구 중': tokens.accent, '개발 중': '#8E8EF0', '운영 중': tokens.sage, 완료: 'rgba(255,255,255,0.7)' }
+
+/** onDark: 어두운 띠 위 — 밝은 반투명 바탕 + 상태색 점 (어두운 상태색이 묻히지 않게) */
+export function StatusChip({ status, onDark = false }: { status: ProjectStatus; onDark?: boolean }) {
   const s = STATUS_STYLE[status] ?? STATUS_STYLE['완료']
+  if (onDark)
+    return (
+      <Chip
+        label={projectStatusLabel(status)}
+        size="small"
+        icon={<Box component="span" aria-hidden sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: `${STATUS_DOT[status] ?? '#fff'} !important`, ml: '8px !important' }} />}
+        sx={{ bgcolor: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.18)', fontWeight: 700, fontSize: 12, height: 24, borderRadius: '6px' }}
+      />
+    )
   return <Chip label={projectStatusLabel(status)} size="small" sx={{ bgcolor: s.bg, color: s.fg, fontWeight: 700, fontSize: 12, height: 24 }} />
 }
 
