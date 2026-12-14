@@ -120,7 +120,7 @@ export default function ProfileHero() {
                 {info.englishName}
               </Box>
             </Typography>
-            <Typography sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.45, mt: 2, maxWidth: 680, color: tokens.ink }}>
+            <Typography sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.45, mt: 2, maxWidth: 680, color: tokens.navy }}>
               {plainText(info.tagline)}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 2.5 }} aria-label={tr('직무', 'Roles')}>
@@ -133,9 +133,9 @@ export default function ProfileHero() {
                   sx={{
                     fontFamily: tokens.mono,
                     fontSize: 12.5,
-                    borderColor: i === 0 ? tokens.ink : tokens.lineStrong,
-                    bgcolor: i === 0 ? tokens.ink : 'transparent',
-                    color: i === 0 ? tokens.bg : tokens.ink,
+                    borderColor: i === 0 ? tokens.navy : tokens.lineStrong,
+                    bgcolor: i === 0 ? tokens.navy : 'transparent',
+                    color: i === 0 ? '#fff' : tokens.navy,
                   }}
                 />
               ))}

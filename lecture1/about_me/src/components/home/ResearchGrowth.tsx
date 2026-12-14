@@ -19,7 +19,7 @@ interface Props {
 
 function List({ title, caption, items, tone }: { title: string; caption: string; items: string[]; tone: 'current' | 'future' }) {
   return (
-    <Box sx={{ p: { xs: 2.5, md: 3 }, borderRadius: 3, border: `1px ${tone === 'current' ? 'solid' : 'dashed'} ${tone === 'current' ? tokens.line : tokens.lineStrong}`, bgcolor: tone === 'current' ? tokens.surface : 'transparent', height: '100%' }}>
+    <Box sx={{ p: { xs: 2.5, md: 3 }, borderRadius: '14px', border: `1px ${tone === 'current' ? 'solid' : 'dashed'} ${tone === 'current' ? tokens.line : tokens.lineStrong}`, bgcolor: tone === 'current' ? tokens.surface : 'transparent', height: '100%' }}>
       <Typography className="mono" sx={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: tone === 'current' ? tokens.sageInk : tokens.muted }}>
         {caption}
       </Typography>
@@ -36,7 +36,7 @@ function List({ title, caption, items, tone }: { title: string; caption: string;
               fontWeight: 600,
               px: 1.25,
               py: 0.6,
-              borderRadius: 1.5,
+              borderRadius: '8px',
               bgcolor: tone === 'current' ? tokens.sageSoft : tokens.surface,
               color: tone === 'current' ? tokens.sageInk : tokens.ink2,
               border: tone === 'current' ? 'none' : `1px dashed ${tokens.lineStrong}`,
@@ -65,7 +65,7 @@ export default memo(function ResearchGrowth({ current, interests, growth }: Prop
               {tr('연구 관심 분야는 앞으로의 방향이에요. 이미 확보한 전문성이나 완료된 연구 실적이 아닙니다.', 'Research interests are where I am heading. They are not established expertise or completed research.')}
             </Typography>
           )}
-          <Button component={RouterLink} to="/about?section=skills&focus=research" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.ink }}>
+          <Button component={RouterLink} to="/about?section=skills&focus=research" endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 1.5, color: tokens.navy }}>
             {tr('전체 연구 보기', 'View all research')}
           </Button>
         </Reveal>
@@ -81,7 +81,7 @@ export default memo(function ResearchGrowth({ current, interests, growth }: Prop
             </Typography>
           </Reveal>
           <GrowthSteps items={growth.items} />
-          <Button component={RouterLink} to={`/about?section=${encodeURIComponent(growth.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 2.5, color: tokens.ink }}>
+          <Button component={RouterLink} to={`/about?section=${encodeURIComponent(growth.id)}`} endIcon={<ArrowForwardRoundedIcon />} sx={{ mt: 2.5, color: tokens.navy }}>
             {tr('성장 목표 자세히', 'More on my goals')}
           </Button>
         </Box>

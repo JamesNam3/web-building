@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box'
+import GlobalStyles from '@mui/material/GlobalStyles'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
@@ -87,26 +88,36 @@ export default function EditBar() {
 
   return (
     <>
-      <Box sx={{ height: 88 }} aria-hidden />
+      {/* 바가 가리지 않게: 바닥글 아래 여백 + 아래쪽 알림(Snackbar)을 바 위로 올린다 */}
+      <GlobalStyles
+        styles={{
+          'footer': { paddingBottom: 'calc(84px + env(safe-area-inset-bottom))' },
+          '.MuiSnackbar-anchorOriginBottomCenter, .MuiSnackbar-anchorOriginBottomLeft, .MuiSnackbar-anchorOriginBottomRight': { bottom: 'calc(84px + env(safe-area-inset-bottom)) !important' },
+        }}
+      />
       <Box
         role="region"
         aria-label="편집 도구"
         sx={{
           position: 'fixed',
           left: '50%',
-          bottom: { xs: 12, md: 20 },
+          bottom: { xs: 'calc(10px + env(safe-area-inset-bottom))', md: 18 },
           transform: 'translateX(-50%)',
           zIndex: 1200,
           width: 'min(760px, calc(100% - 24px))',
           display: 'flex',
           alignItems: 'center',
           gap: 1,
-          p: 1,
-          pl: 2,
-          borderRadius: 3,
-          bgcolor: tokens.ink,
-          color: tokens.bg,
-          boxShadow: '0 12px 32px rgba(0,0,0,0.28)',
+          p: 0.75,
+          pl: 1.75,
+          borderRadius: '14px',
+          // 가볍게: 반투명 흰 유리 + 얇은 테두리 (내용을 덮는 검은 덩어리 대신)
+          bgcolor: 'rgba(255,255,255,0.86)',
+          backdropFilter: 'blur(14px) saturate(1.4)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.4)',
+          border: `1px solid ${tokens.line}`,
+          color: tokens.navy,
+          boxShadow: '0 10px 30px -12px rgba(15,26,58,0.35)',
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0, flex: 1 }}>
@@ -127,7 +138,7 @@ export default function EditBar() {
         <Button
           size="small"
           onClick={() => window.dispatchEvent(new Event(OPEN_HOME_SETTINGS))}
-          sx={{ color: tokens.bg, display: { xs: 'none', md: 'inline-flex' } }}
+          sx={{ color: tokens.navy, display: { xs: 'none', md: 'inline-flex' } }}
         >
           Home 구성
         </Button>
@@ -135,7 +146,7 @@ export default function EditBar() {
           size="small"
           onClick={() => setConfirm('discard')}
           disabled={!dirty}
-          sx={{ color: tokens.bg, '&.Mui-disabled': { color: 'rgba(255,255,255,0.35)' }, display: { xs: 'none', sm: 'inline-flex' } }}
+          sx={{ color: tokens.navy, '&.Mui-disabled': { color: 'rgba(15,26,58,0.3)' }, display: { xs: 'none', sm: 'inline-flex' } }}
         >
           변경 취소
         </Button>
@@ -144,11 +155,11 @@ export default function EditBar() {
           variant="contained"
           onClick={doSave}
           disabled={!canSave || saving}
-          sx={{ bgcolor: tokens.accent, color: tokens.ink, '&:hover': { bgcolor: '#ff8457' }, '&.Mui-disabled': { bgcolor: 'rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.4)' } }}
+          sx={{ bgcolor: tokens.accent, color: tokens.navy, boxShadow: 'none', '&:hover': { bgcolor: '#ff8457', boxShadow: 'none' }, '&.Mui-disabled': { bgcolor: tokens.navySoft, color: 'rgba(15,26,58,0.35)' } }}
         >
           {saving ? '저장 중…' : needsInitialSave && !dirty ? '서버에 처음 저장' : needsMigrationSave && !dirty ? '새 형식으로 저장' : '저장'}
         </Button>
-        <IconButton aria-label="편집 메뉴 더 보기" onClick={(e) => setMenu(e.currentTarget)} sx={{ color: tokens.bg }}>
+        <IconButton aria-label="편집 메뉴 더 보기" onClick={(e) => setMenu(e.currentTarget)} sx={{ color: tokens.navy }}>
           <MoreHorizRoundedIcon />
         </IconButton>
       </Box>
