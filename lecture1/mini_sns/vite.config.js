@@ -3,6 +3,6 @@ import { defineConfig } from 'vite'
 
 // GitHub Pages: https://<user>.github.io/web-building/mini_sns/
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/web-building/mini_sns/' : '/',
+  base: command === 'build' ? '/mini_sns/' : '/',
   plugins: [react()],
 }))
