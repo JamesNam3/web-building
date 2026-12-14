@@ -54,27 +54,37 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
         sx={{
           position: 'relative',
           overflow: 'hidden',
-          bgcolor: tokens.dark,
+          bgcolor: tokens.navy,
           color: '#fff',
-          borderRadius: { xs: 5, md: 6 },
+          borderRadius: '16px',
           p: { xs: 3, sm: 4, md: 5 },
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
           gap: { xs: 4, md: 6 },
           alignItems: 'center',
-          // 은은한 보랏빛 동심원 — Cuberto 서비스 카드의 그라데이션 모티프
+          // 인디고 점 격자 + 오른쪽 아래 은은한 인디고 빛 — 데이터·네트워크 모티프 (Hero 네트워크와 같은 색)
           '&::before': {
             content: '""',
             position: 'absolute',
-            right: { xs: '-40%', md: '-12%' },
-            bottom: '-55%',
-            width: { xs: 520, md: 760 },
-            aspectRatio: '1',
-            borderRadius: '50%',
-            background:
-              'radial-gradient(circle, rgba(110,104,170,0.55) 0 22%, rgba(80,76,140,0.35) 22% 34%, rgba(60,58,110,0.22) 34% 46%, rgba(40,40,80,0.12) 46% 58%, transparent 58%)',
+            inset: 0,
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.10) 1px, transparent 1.2px)',
+            backgroundSize: '22px 22px',
+            maskImage: 'linear-gradient(115deg, transparent 35%, #000 100%)',
+            WebkitMaskImage: 'linear-gradient(115deg, transparent 35%, #000 100%)',
             pointerEvents: 'none',
           },
+          '&::after': {
+            content: '""',
+            position: 'absolute',
+            right: { xs: '-45%', md: '-10%' },
+            bottom: '-70%',
+            width: { xs: 480, md: 680 },
+            aspectRatio: '1',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(91,91,214,0.42) 0%, rgba(91,91,214,0.16) 38%, transparent 66%)',
+            pointerEvents: 'none',
+          },
+          '& > *': { zIndex: 1 },
         }}
       >
         <Box sx={{ position: 'relative', minWidth: 0 }}>
@@ -92,7 +102,7 @@ const ProfilePanel = memo(function ProfilePanel({ info }: { info: BasicInfo }) {
               <Box
                 component="li"
                 key={r}
-                sx={{ fontSize: 13, fontWeight: 600, px: 1.5, py: 0.6, borderRadius: 999, bgcolor: i === 0 ? '#fff' : 'transparent', color: i === 0 ? tokens.ink : '#fff', border: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.28)' }}
+                sx={{ fontSize: 13, fontWeight: 600, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: i === 0 ? '#fff' : 'transparent', color: i === 0 ? tokens.navy : '#fff', border: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.28)' }}
               >
                 {r}
               </Box>
@@ -363,8 +373,9 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
       </Reveal>
       </Box>
       <Box sx={{ textAlign: 'center' }}>
+        {/* 스크롤리텔링은 화면에 붙는(sticky) 패널이라 Reveal 로 감싸지 않는다 — 등장 연출은 ProcessLine 이 직접 */}
+        <ProcessLine info={info} projects={projects} tech={tech} onOpenProject={onOpenProject} still={still} />
         <Reveal delay={0.1}>
-          <ProcessLine info={info} projects={projects} tech={tech} onOpenProject={onOpenProject} />
           {!showProfile && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
               <ContactActions info={info} />

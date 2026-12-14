@@ -8,7 +8,7 @@ function splitValue(value: string) {
   return { prefix: m[1], number: Number(m[2]), decimals: m[2].split('.')[1]?.length ?? 0, suffix: m[3] }
 }
 
-export default function CountUp({ value, duration = 1.4 }: { value: string; duration?: number }) {
+export default function CountUp({ value, duration = 1.4, delay = 0 }: { value: string; duration?: number; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
   const reduce = useReducedMotion()
@@ -24,12 +24,13 @@ export default function CountUp({ value, duration = 1.4 }: { value: string; dura
     if (!inView) return
     const controls = animate(0, parts.number, {
       duration,
+      delay,
       ease: [0.16, 1, 0.3, 1],
       onUpdate: (v) => setCurrent(v),
     })
     return () => controls.stop()
     // parts 는 value 로부터 매번 새로 만들어지므로 value 로 의존성을 잡는다
-  }, [inView, reduce, value, duration])
+  }, [inView, reduce, value, duration, delay])
 
   if (!parts) return <span ref={ref}>{value}</span>
   return (
