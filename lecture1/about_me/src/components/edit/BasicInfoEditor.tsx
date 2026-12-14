@@ -60,10 +60,14 @@ export default function BasicInfoEditor({ open, onClose }: { open: boolean; onCl
     if (!form.name.trim()) return setError('이름을 입력해 주세요.')
     if (form.email.trim() && !isValidEmail(form.email)) return setError('이메일 형식이 올바르지 않아요. 도메인이 정해지지 않았다면 비워 두세요.')
     if (form.linkedin.trim() && !isHttpUrl(form.linkedin)) return setError('LinkedIn 주소는 https:// 로 시작해야 해요.')
+    if (form.github?.trim() && !isHttpUrl(form.github)) return setError('GitHub 주소는 https:// 로 시작해야 해요.')
+    if (form.resumeUrl?.trim() && !isHttpUrl(form.resumeUrl)) return setError('이력서 주소는 https:// 로 시작해야 해요.')
     const next: BasicInfo = {
       ...form,
       email: form.email.trim(),
       linkedin: form.linkedin.trim(),
+      github: form.github?.trim() ?? '',
+      resumeUrl: form.resumeUrl?.trim() ?? '',
       roles: cleanLines(form.roles),
       education: cleanLines(form.education),
       researchAreas: cleanLines(form.researchAreas),
@@ -113,6 +117,8 @@ export default function BasicInfoEditor({ open, onClose }: { open: boolean; onCl
             <TextField label="이메일 아이디 (표시용)" value={form.emailUser} onChange={(e) => set('emailUser', e.target.value)} />
           </Box>
           <TextField label="LinkedIn URL" value={form.linkedin} onChange={(e) => set('linkedin', e.target.value)} />
+          <TextField label="GitHub URL" placeholder="https://github.com/아이디" value={form.github ?? ''} onChange={(e) => set('github', e.target.value)} helperText="비워 두면 Home 첫 화면에 GitHub 아이콘이 나오지 않아요." />
+          <TextField label="이력서 PDF 주소" placeholder="https://drive.google.com/…" value={form.resumeUrl ?? ''} onChange={(e) => set('resumeUrl', e.target.value)} helperText="누구나 볼 수 있게 공유한 PDF 링크. 비워 두면 '이력서' 버튼이 나오지 않아요. (이미지 저장소는 PDF를 받지 않아 링크로 넣어요)" />
         </Group>
 
         <Group title="Metrics">

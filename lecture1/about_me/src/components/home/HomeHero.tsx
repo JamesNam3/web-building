@@ -13,6 +13,12 @@ import { StatusChip } from '../sections/Projects'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import ArrowDownwardRoundedIcon from '@mui/icons-material/ArrowDownwardRounded'
 import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded'
+import LinkedInIcon from '@mui/icons-material/LinkedIn'
+import GitHubIcon from '@mui/icons-material/GitHub'
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined'
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import { isHttpUrl, isValidEmail } from '../../lib/image'
 import type { BasicInfo, Domain, DomainId, DomainLink, Metric, ProjectItem, Skill } from '../../data/types'
 import { tokens } from '../../theme'
@@ -33,6 +39,43 @@ const ARROW_HOVER = {
   '& .MuiButton-root:is(:hover, :focus-visible) .cta-arrow-down': { transform: 'translateY(3px)' },
   '@media (prefers-reduced-motion: reduce)': { '& .cta-arrow, & .cta-arrow-down': { transition: 'none' } },
 }
+
+/** 주요 CTA — 은은한 빛줄기가 주기적으로 지나가고, hover 때 한 번 더 빠르게 (동작 줄이기면 끔) */
+const PRIMARY_SHINE = {
+  position: 'relative',
+  overflow: 'hidden',
+  px: { xs: 2.75, md: 3.25 },
+  boxShadow: '0 10px 24px -12px rgba(15,26,58,0.6)',
+  transition: 'box-shadow .3s, transform .3s',
+  '&:hover': { boxShadow: '0 16px 32px -14px rgba(15,26,58,0.75)' },
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: '-60%',
+    width: '40%',
+    background: 'linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent)',
+    transform: 'skewX(-20deg)',
+    animation: 'cta-shine 5s ease-in-out 1.6s infinite',
+    pointerEvents: 'none',
+  },
+  '&:hover::after': { animation: 'cta-shine 0.9s ease-out' },
+  '@keyframes cta-shine': { '0%': { left: '-60%' }, '22%, 100%': { left: '130%' } },
+  '@media (prefers-reduced-motion: reduce)': { '&::after': { animation: 'none', display: 'none' } },
+} as const
+
+/** 소셜 아이콘 — 테두리 원, hover 때 네이비로 채워지고 살짝 떠오른다 */
+const SOCIAL_SX = {
+  width: 44,
+  height: 44,
+  color: tokens.navy,
+  border: `1px solid ${tokens.line}`,
+  transition: 'background-color .2s, color .2s, border-color .2s, transform .2s',
+  '&:hover, &.Mui-focusVisible': { bgcolor: tokens.navy, color: '#fff', borderColor: tokens.navy, transform: 'translateY(-2px)' },
+  '& svg': { fontSize: 21 },
+  '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
+} as const
 
 /** 학력 중 가장 높은 학위(박사 → 석사 → 학사)를 짧게 */
 function topDegree(education: string[]) {
@@ -276,6 +319,10 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
     ...(solutionCount > 0 ? [{ key: 'dev', strong: tr(`AI 솔루션 ${solutionCount}종`, `${solutionCount} AI solution${solutionCount > 1 ? 's' : ''}`), text: tr('직접 설계·개발', 'designed & built') }] : []),
   ]
   const email = info.email.trim()
+  const goNext = () => {
+    const el = document.getElementById('home-process')
+    el?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  }
   const goProjects = () => {
     if (!projectsOnHome) return navigate('/about?section=projects')
     const el = document.getElementById('home-projects')
@@ -345,14 +392,14 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 4, ...ARROW_HOVER }}>
             {isValidEmail(email) ? (
               <Magnetic>
-                <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />} endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} data-cursor={tr('메일 쓰기', 'Write')}>
+                <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />} endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} data-cursor={tr('메일 쓰기', 'Write')} sx={PRIMARY_SHINE}>
                   {tr('AI 도입 상담하기', 'Talk about AI for your business')}
                 </Button>
               </Magnetic>
             ) : (
               isHttpUrl(info.linkedin) && (
                 <Magnetic>
-                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="contained" size="large" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />}>
+                  <Button href={info.linkedin} target="_blank" rel="noopener noreferrer" variant="contained" size="large" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={PRIMARY_SHINE}>
                     {tr('AI 도입 상담하기 (LinkedIn)', 'Talk about AI (LinkedIn)')}
                   </Button>
                 </Magnetic>
@@ -360,13 +407,43 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
             )}
             <Magnetic>
               <Button onClick={goProjects} variant="outlined" size="large" endIcon={<ArrowDownwardRoundedIcon className="cta-arrow-down" />} data-cursor={tr('사례 보기', 'View')}>
-                {tr('개발 사례 보기', 'See my work')}
+                {tr('프로젝트 보기', 'View projects')}
               </Button>
             </Magnetic>
           </Box>
-          <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={{ mt: 1.5, ml: -1, color: tokens.muted, ...ARROW_HOVER, '&:hover': { color: tokens.navy, bgcolor: 'transparent' } }}>
-            {tr('About Me 자세히 보기', 'More about me')}
-          </Button>
+          {/* 3순위: 이력서·About + 소셜 아이콘 (값이 있는 것만) */}
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1, md: 1.5 }, mt: 2 }}>
+            {isHttpUrl(info.resumeUrl ?? '') && (
+              <Button href={info.resumeUrl ?? ''} target="_blank" rel="noopener noreferrer" startIcon={<FileDownloadOutlinedIcon />} sx={{ ml: -1, color: tokens.navy, fontWeight: 600, '&:hover': { bgcolor: tokens.navySoft } }}>
+                {tr('이력서 (PDF)', 'Résumé (PDF)')}
+              </Button>
+            )}
+            <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={{ ml: isHttpUrl(info.resumeUrl ?? '') ? 0 : -1, color: tokens.muted, ...ARROW_HOVER, '&:hover': { color: tokens.navy, bgcolor: 'transparent' } }}>
+              {tr('About Me 자세히 보기', 'More about me')}
+            </Button>
+            {(isHttpUrl(info.linkedin) || isHttpUrl(info.github ?? '')) && (
+              <Box component="ul" aria-label={tr('소셜 링크', 'Social links')} sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', gap: 1, ml: { sm: 'auto', md: 0 } }}>
+                {isHttpUrl(info.linkedin) && (
+                  <li>
+                    <Tooltip title={tr('LinkedIn (새 탭)', 'LinkedIn (new tab)')}>
+                      <IconButton href={info.linkedin} target="_blank" rel="noopener noreferrer" aria-label={tr('LinkedIn 프로필 (새 탭에서 열림)', 'LinkedIn profile (opens in a new tab)')} sx={SOCIAL_SX}>
+                        <LinkedInIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </li>
+                )}
+                {isHttpUrl(info.github ?? '') && (
+                  <li>
+                    <Tooltip title={tr('GitHub (새 탭)', 'GitHub (new tab)')}>
+                      <IconButton href={info.github ?? ''} target="_blank" rel="noopener noreferrer" aria-label={tr('GitHub 프로필 (새 탭에서 열림)', 'GitHub profile (opens in a new tab)')} sx={SOCIAL_SX}>
+                        <GitHubIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </li>
+                )}
+              </Box>
+            )}
+          </Box>
         </Reveal>
       </Box>
       {/* 오른쪽: 전문 영역 네트워크 */}
@@ -374,7 +451,34 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
         <HeroNetwork domains={domains} links={links} projects={projects} onOpenProject={onOpenProject} highlight={highlight} still={still} />
       </Reveal>
       </Box>
-      <Box sx={{ textAlign: 'center' }}>
+      {/* 스크롤 유도 — 누르면 다음 구역(일하는 방식)으로 부드럽게 */}
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 4, md: 6 } }}>
+        <ButtonBase
+          onClick={goNext}
+          aria-label={tr('다음 구역으로 이동: 일하는 방식', 'Scroll to the next section: how I work')}
+          sx={{
+            flexDirection: 'column',
+            gap: 0.5,
+            px: 2,
+            py: 1,
+            borderRadius: '10px',
+            color: tokens.muted,
+            transition: 'color .2s',
+            '&:hover, &.Mui-focusVisible': { color: tokens.navy },
+            '& .cue-arrow': { animation: 'cue-bob 1.8s ease-in-out infinite' },
+            '@keyframes cue-bob': { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(6px)' } },
+            '@media (prefers-reduced-motion: reduce)': { '& .cue-arrow': { animation: 'none' } },
+          }}
+        >
+          <Typography component="span" className="mono" sx={{ fontSize: 11.5, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+            {tr('아래로 스크롤', 'Scroll')}
+          </Typography>
+          <Box className="cue-arrow" aria-hidden sx={{ width: 34, height: 34, borderRadius: '50%', border: `1px solid ${tokens.lineStrong}`, display: 'grid', placeItems: 'center' }}>
+            <KeyboardArrowDownRoundedIcon sx={{ fontSize: 22 }} />
+          </Box>
+        </ButtonBase>
+      </Box>
+      <Box id="home-process" sx={{ textAlign: 'center', scrollMarginTop: 80 }}>
         {/* 스크롤리텔링은 화면에 붙는(sticky) 패널이라 Reveal 로 감싸지 않는다 — 등장 연출은 ProcessLine 이 직접 */}
         <ProcessLine info={info} projects={projects} tech={tech} onOpenProject={onOpenProject} still={still} />
         <Reveal delay={0.1}>

@@ -38,6 +38,10 @@ export interface BasicInfo {
   /** 도메인 입력 전 표시용 아이디 */
   emailUser: string
   linkedin: string
+  /** GitHub 프로필 주소. 비어 있으면 아이콘을 숨긴다 */
+  github?: string
+  /** 이력서 PDF 주소(공유 링크). 비어 있으면 '이력서' 버튼을 숨긴다 */
+  resumeUrl?: string
   metrics: Metric[]
   /** Home 첫 화면 영문 헤드라인 (예: From Business to Artificial Intelligence) */
   headline: string
