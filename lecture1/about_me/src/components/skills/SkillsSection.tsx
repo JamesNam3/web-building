@@ -167,8 +167,8 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
           </MenuItem>
         ))}
       </TextField>
-      <Chip label={tr('대표 스킬만', 'Featured only')} onClick={() => setFeaturedOnly((v) => !v)} variant={featuredOnly ? 'filled' : 'outlined'} aria-pressed={featuredOnly} sx={featuredOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
-      <Chip label={tr('연구 분야만', 'Research only')} onClick={() => setResearchOnly((v) => !v)} variant={researchOnly ? 'filled' : 'outlined'} aria-pressed={researchOnly} sx={researchOnly ? { bgcolor: tokens.ink, color: tokens.bg } : undefined} />
+      <Chip label={tr('대표 스킬만', 'Featured only')} onClick={() => setFeaturedOnly((v) => !v)} variant={featuredOnly ? 'filled' : 'outlined'} aria-pressed={featuredOnly} sx={featuredOnly ? { bgcolor: tokens.navy, color: tokens.bg } : undefined} />
+      <Chip label={tr('연구 분야만', 'Research only')} onClick={() => setResearchOnly((v) => !v)} variant={researchOnly ? 'filled' : 'outlined'} aria-pressed={researchOnly} sx={researchOnly ? { bgcolor: tokens.navy, color: tokens.bg } : undefined} />
     </Box>
   )
 
@@ -231,7 +231,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
             value={view}
             onChange={(_, v: View | null) => v && setView(v)}
             aria-label={tr('보기 방식', 'View')}
-            sx={{ '& .MuiToggleButton-root': { px: 1.25, gap: 0.5, textTransform: 'none', fontWeight: 600 }, '& .Mui-selected': { bgcolor: `${tokens.ink} !important`, color: `${tokens.bg} !important` } }}
+            sx={{ '& .MuiToggleButton-root': { px: 1.25, gap: 0.5, textTransform: 'none', fontWeight: 600 }, '& .Mui-selected': { bgcolor: `${tokens.navy} !important`, color: `${tokens.bg} !important` } }}
           >
             <ToggleButton value="card" aria-label={tr('카드형', 'Cards')}>
               <GridViewRoundedIcon fontSize="small" />
@@ -254,7 +254,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
 
         {view !== 'network' && (
           <Box role="group" aria-label={tr('카테고리', 'Categories')} sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', pb: 0.5, mx: { xs: -2, sm: 0 }, px: { xs: 2, sm: 0 }, scrollbarWidth: 'thin' }}>
-            {[{ id: 'all', ko: tr('전체', 'All'), color: tokens.ink }, ...usedCategories].map((c) => {
+            {[{ id: 'all', ko: tr('전체', 'All'), color: tokens.navy }, ...usedCategories].map((c) => {
               const on = category === c.id
               const n = c.id === 'all' ? core.length : core.filter((s) => s.category === c.id).length
               return (
@@ -271,7 +271,7 @@ export default function SkillsSection({ data, onOpenProject }: Props) {
                       </Box>
                     </Box>
                   }
-                  sx={{ flexShrink: 0, fontWeight: 600, bgcolor: on ? tokens.ink : tokens.surface, color: on ? tokens.bg : tokens.ink, border: `1px solid ${on ? tokens.ink : tokens.line}`, '&:hover': { bgcolor: on ? tokens.ink2 : tokens.surfaceSunken } }}
+                  sx={{ flexShrink: 0, fontWeight: 600, bgcolor: on ? tokens.navy : tokens.surface, color: on ? tokens.bg : tokens.navy, border: `1px solid ${on ? tokens.navy : tokens.line}`, '&:hover': { bgcolor: on ? tokens.indigoInk : tokens.surfaceSunken } }}
                 />
               )
             })}

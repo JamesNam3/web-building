@@ -57,7 +57,7 @@ export default function HomePage() {
         return (
           <>
             <Typography sx={{ fontSize: { xs: 18, md: 24 }, color: tokens.ink, fontWeight: 400, letterSpacing: '-0.02em', lineHeight: 1.6, maxWidth: 880, ml: { md: '272px' }, mb: { xs: 5, md: 7 } }}>{view.summary}</Typography>
-            <CareerJourney items={s.items} projects={allProjects} onOpenProject={setProjectId} />
+            <CareerJourney items={s.items} projects={allProjects} onOpenProject={setProjectId} domains={data.domains} />
           </>
         )
       case 'skills':

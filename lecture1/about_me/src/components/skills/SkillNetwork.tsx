@@ -147,7 +147,7 @@ export default function SkillNetwork(props: Props) {
                 role="tab"
                 aria-selected={on}
                 onClick={() => setActive(n.id)}
-                sx={{ justifyContent: 'space-between', textAlign: 'left', px: 1.5, py: 1.25, borderRadius: 2, border: `1px solid ${on ? tokens.ink : tokens.line}`, bgcolor: on ? tokens.ink : tokens.surface, color: on ? tokens.bg : tokens.ink, fontSize: 14, fontWeight: 700 }}
+                sx={{ justifyContent: 'space-between', textAlign: 'left', px: 1.5, py: 1.25, borderRadius: 2, border: `1px solid ${on ? tokens.navy : tokens.line}`, bgcolor: on ? tokens.navy : tokens.surface, color: on ? tokens.bg : tokens.navy, fontSize: 14, fontWeight: 700 }}
               >
                 {n.ko}
                 <Box component="span" className="mono" sx={{ fontSize: 12, opacity: 0.7 }}>
@@ -226,7 +226,7 @@ export default function SkillNetwork(props: Props) {
           <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`} style={{ transition: drag.current ? 'none' : 'transform .25s ease' }}>
             {network.nodes.map((n) => {
               const [x, y] = pos.get(n.id)!
-              return <line key={`c-${n.id}`} x1={CX} y1={CY} x2={x} y2={y} stroke={lit(n.id) ? tokens.ink : tokens.line} strokeWidth={lit(n.id) ? 1.4 : 1} />
+              return <line key={`c-${n.id}`} x1={CX} y1={CY} x2={x} y2={y} stroke={lit(n.id) ? tokens.navy : tokens.line} strokeWidth={lit(n.id) ? 1.4 : 1} />
             })}
             {network.links.map(([a, b]) => {
               const pa = pos.get(a)
@@ -246,8 +246,8 @@ export default function SkillNetwork(props: Props) {
               )
             })}
             <g aria-hidden>
-              <circle cx={CX} cy={CY} r={62} fill={tokens.ink} />
-              <circle cx={CX} cy={CY} r={70} fill="none" stroke={tokens.accent} strokeWidth={1} strokeDasharray="2 6" />
+              <circle cx={CX} cy={CY} r={62} fill={tokens.navy} />
+              <circle cx={CX} cy={CY} r={70} fill="none" stroke={tokens.indigo} strokeWidth={1} strokeDasharray="2 6" />
               <text x={CX} y={CY - 4} textAnchor="middle" fill={tokens.bg} fontSize={15} fontWeight={700} fontFamily={tokens.sans}>
                 AX/DX
               </text>
@@ -276,8 +276,8 @@ export default function SkillNetwork(props: Props) {
                   onBlur={() => setHover(null)}
                   style={{ cursor: 'pointer', outline: 'none' }}
                 >
-                  <circle cx={x} cy={y} r={r} fill={sel ? tokens.ink : tokens.bg} stroke={sel || lit(n.id) ? tokens.ink : tokens.lineStrong} strokeWidth={1.4} style={{ transition: 'fill .2s, stroke .2s' }} />
-                  <text x={x} y={y - 2} textAnchor="middle" fontSize={14.5} fontWeight={700} fontFamily={tokens.sans} fill={sel ? tokens.bg : tokens.ink}>
+                  <circle cx={x} cy={y} r={r} fill={sel ? tokens.navy : tokens.bg} stroke={sel || lit(n.id) ? tokens.navy : tokens.lineStrong} strokeWidth={1.4} style={{ transition: 'fill .2s, stroke .2s' }} />
+                  <text x={x} y={y - 2} textAnchor="middle" fontSize={14.5} fontWeight={700} fontFamily={tokens.sans} fill={sel ? tokens.bg : tokens.navy}>
                     {n.ko}
                   </text>
                   <text x={x} y={y + 16} textAnchor="middle" fontSize={11} fontFamily={tokens.mono} fill={sel ? 'rgba(255,255,255,0.7)' : tokens.muted}>
