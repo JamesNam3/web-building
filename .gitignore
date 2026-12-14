@@ -1,3 +1,23 @@
 ﻿
 # Playwright 확인용 화면 캡처 (공개 저장소에 올리지 않음)
 .playwright-mcp/
+
+# 개인정보 — 이 저장소는 공개이므로 이력서·신상 문서는 절대 올리지 않는다
+# (사이트의 이력서는 Google Drive 공유 링크로만 연결)
+이력서*
+*이력서*
+*resume*.pdf
+*Resume*.pdf
+*CV*.pdf
+*cv*.pdf
+*.hwp
+*.hwpx
+*.docx
+*.doc
+
+# 환경 변수·비밀 키 (각 프로젝트의 .env.example 템플릿만 올린다)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
