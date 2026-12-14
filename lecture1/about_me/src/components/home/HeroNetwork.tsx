@@ -303,7 +303,8 @@ export default memo(function HeroNetwork({ domains, links, projects, onOpenProje
                   style={{ cursor: 'pointer', outline: 'none', transition: 'opacity .3s' }}
                 >
                   {/* 넉넉한 클릭 영역 */}
-                  <circle r={r + 14} fill="transparent" />
+                  {/* 보이지 않는 넓은 누름 영역 — 작은 화면에서도 손가락으로 누르기 쉽게 */}
+                  <circle r={r + 22} fill="transparent" />
                   {on && <circle r={r + 9} fill="none" stroke={tokens.accent} strokeWidth={2} strokeDasharray="3 5" />}
                   <circle r={r} fill={`url(#hn-g-${d.id})`} filter="url(#hn-shadow)" />
                   {/* 원 안에 글자를 넣으면 멀리 있는(작아진) 노드에서 넘치므로, 이름은 원 아래 한 줄로만 */}
@@ -346,7 +347,7 @@ export default memo(function HeroNetwork({ domains, links, projects, onOpenProje
                 <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
                   {current.ko} <Box component="span" sx={{ opacity: 0.6, fontWeight: 500 }}>· {current.label}</Box>
                 </Typography>
-                <ButtonBase onClick={() => setActive(null)} aria-label={tr('닫기', 'Close')} sx={{ ml: 'auto', width: 30, height: 30, borderRadius: 1.5, color: 'rgba(255,255,255,0.7)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}>
+                <ButtonBase onClick={() => setActive(null)} aria-label={tr('닫기', 'Close')} sx={{ ml: 'auto', width: 30, height: 30, '@media (pointer: coarse)': { width: 44, height: 44 }, borderRadius: 1.5, color: 'rgba(255,255,255,0.7)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}>
                   ✕
                 </ButtonBase>
               </Box>
@@ -367,11 +368,11 @@ export default memo(function HeroNetwork({ domains, links, projects, onOpenProje
               </Box>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.75 }}>
                 {related.map((p) => (
-                  <ButtonBase key={p.id} onClick={() => onOpenProject(p.id)} sx={{ px: 1.25, minHeight: 32, borderRadius: 1.5, bgcolor: '#fff', color: tokens.navy, fontSize: 13, fontWeight: 600, gap: 0.5, '&:hover': { bgcolor: tokens.mist } }}>
+                  <ButtonBase key={p.id} onClick={() => onOpenProject(p.id)} sx={{ px: 1.25, minHeight: 32, '@media (pointer: coarse)': { minHeight: 44 }, borderRadius: 1.5, bgcolor: '#fff', color: tokens.navy, fontSize: 13, fontWeight: 600, gap: 0.5, '&:hover': { bgcolor: tokens.mist } }}>
                     {p.title} <span aria-hidden>↗</span>
                   </ButtonBase>
                 ))}
-                <ButtonBase component={RouterLink} to="/about?focus=domains" sx={{ px: 1.25, minHeight: 32, borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 13, fontWeight: 600 }}>
+                <ButtonBase component={RouterLink} to="/about?focus=domains" sx={{ px: 1.25, minHeight: 32, '@media (pointer: coarse)': { minHeight: 44 }, borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.3)', color: '#fff', fontSize: 13, fontWeight: 600 }}>
                   {tr('About Me에서 자세히', 'More on About Me')} →
                 </ButtonBase>
               </Box>
@@ -379,14 +380,14 @@ export default memo(function HeroNetwork({ domains, links, projects, onOpenProje
           </motion.div>
         ) : (
           <motion.div key="legend" initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <Box component="ul" aria-label={tr('전문 영역', 'Areas of expertise')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.5, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+            <Box component="ul" aria-label={tr('전문 영역', 'Areas of expertise')} sx={{ listStyle: 'none', m: 0, p: 0, mt: 1.5, display: 'flex', flexWrap: 'wrap', gap: 0.75, '@media (pointer: coarse)': { gap: 1 } }}>
               {domains.map((d) => (
                 <li key={d.id}>
                   <ButtonBase
                     onClick={() => setActive(d.id)}
                     onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(d.id)}
                     onPointerLeave={() => setHover(null)}
-                    sx={{ gap: 0.75, px: 1.25, minHeight: 34, borderRadius: 1.5, border: `1px solid ${tokens.line}`, bgcolor: '#fff', fontSize: 13, fontWeight: 600, color: tokens.ink2, transition: 'border-color .2s', '&:hover': { borderColor: tokens.navy } }}
+                    sx={{ gap: 0.75, px: 1.25, minHeight: 34, '@media (pointer: coarse)': { minHeight: 44, px: 1.5 }, borderRadius: 1.5, border: `1px solid ${tokens.line}`, bgcolor: '#fff', fontSize: 13, fontWeight: 600, color: tokens.ink2, transition: 'border-color .2s', '&:hover': { borderColor: tokens.navy } }}
                   >
                     <Box component="span" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: DOMAIN_COLOR[d.id] }} />
                     {d.ko}

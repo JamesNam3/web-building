@@ -6,6 +6,7 @@ import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded'
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { memo, useRef, useState } from 'react'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import ButtonBase from '@mui/material/ButtonBase'
 import Snackbar from '@mui/material/Snackbar'
 import NorthEastRoundedIcon from '@mui/icons-material/NorthEastRounded'
@@ -76,6 +77,18 @@ const SOCIAL_SX = {
   '& svg': { fontSize: 21 },
   '@media (prefers-reduced-motion: reduce)': { '&:hover': { transform: 'none' } },
 } as const
+
+/**
+ * Hero 반응형 구간 — 모바일 ≤767px · 태블릿 768–1199px · 데스크톱 ≥1200px.
+ * twoCol: 글 칸이 충분히 넓어지는 1024px 부터 좌우 2단 (그보다 좁은 태블릿은 세로로 쌓고 네트워크 폭을 제한)
+ */
+export function useHeroLayout() {
+  const mobile = useMediaQuery('(max-width:767.98px)', { noSsr: true })
+  const desktop = useMediaQuery('(min-width:1200px)', { noSsr: true })
+  const twoCol = useMediaQuery('(min-width:1024px)', { noSsr: true })
+  const tiny = useMediaQuery('(max-width:374.98px)', { noSsr: true })
+  return { mobile, tablet: !mobile && !desktop, desktop, twoCol, tiny }
+}
 
 /** 학력 중 가장 높은 학위(박사 → 석사 → 학사)를 짧게 */
 function topDegree(education: string[]) {
@@ -304,6 +317,7 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
   const reduce = useReducedMotion()
+  const { mobile, tablet, desktop, twoCol, tiny } = useHeroLayout()
   const headRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: headRef, offset: ['start 15%', 'end start'] })
   const headOpacity = useTransform(scrollYProgress, [0, 1], [1, 0.25])
@@ -345,8 +359,9 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.05fr) minmax(0, 1fr)' },
-          gap: { xs: 5, md: 5, lg: 7 },
+          gridTemplateColumns: twoCol ? 'minmax(0, 1.05fr) minmax(0, 1fr)' : '1fr',
+          // 데스크톱은 여유 있게, 태블릿은 조금 좁게, 모바일은 세로로 쌓이므로 위아래 간격
+          gap: desktop ? 7 : tablet ? (twoCol ? 4 : 6) : 5,
           alignItems: 'center',
         }}
       >
@@ -367,12 +382,21 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
         <Typography
           id="home-title"
           component="h1"
-          sx={{ fontSize: { xs: 34, sm: 46, md: 48, lg: 58 }, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: { xs: 1.2, md: 1.14 }, mt: { xs: 2, md: 2.5 }, textWrap: 'balance', color: tokens.navy }}
+          sx={{
+            // 데스크톱 h1 크기 → 태블릿 중간 → 모바일은 h2 크기로. 화면 폭에 맞춰 부드럽게(clamp)
+            fontSize: desktop ? 'clamp(52px, 4.1vw, 60px)' : tablet ? 'clamp(40px, 4.8vw, 50px)' : tiny ? 28 : 'clamp(30px, 8.4vw, 36px)',
+            fontWeight: 600,
+            letterSpacing: mobile ? '-0.04em' : '-0.05em',
+            lineHeight: mobile ? 1.25 : 1.15,
+            mt: mobile ? 2 : 2.5,
+            textWrap: 'balance',
+            color: tokens.navy,
+          }}
         >
           <RiseText text={info.tagline} delay={0.05} onKeyword={domains.length ? onKeyword : undefined} />
         </Typography>
         <Reveal delay={0.35}>
-          <Typography sx={{ fontSize: { xs: 16.5, md: 18 }, color: tokens.ink2, mt: { xs: 2.5, md: 3 }, maxWidth: 620, lineHeight: 1.75 }}>{info.intro}</Typography>
+          <Typography sx={{ fontSize: desktop ? 18 : tablet ? 17 : tiny ? 15 : 16, color: tokens.ink2, mt: mobile ? 2 : 3, maxWidth: tablet && !twoCol ? 680 : 620, lineHeight: mobile ? 1.7 : 1.75 }}>{info.intro}</Typography>
         </Reveal>
         </motion.div>
         {proof.length > 0 && (
@@ -389,7 +413,18 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
           </Reveal>
         )}
         <Reveal delay={0.46}>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5, mt: 4, ...ARROW_HOVER }}>
+          {/* 데스크톱·태블릿: 가로 / 모바일: 세로 전체 너비 */}
+          <Box
+            sx={{
+              display: mobile ? 'grid' : 'flex',
+              gridTemplateColumns: '1fr',
+              flexWrap: 'wrap',
+              gap: mobile ? 1.25 : 1.5,
+              mt: mobile ? 3.5 : 4,
+              ...ARROW_HOVER,
+              ...(mobile && { '& > span, & .MuiButton-root': { width: '100%' }, '& .MuiButton-root': { minHeight: 52, justifyContent: 'center' } }),
+            }}
+          >
             {isValidEmail(email) ? (
               <Magnetic>
                 <Button href={consultMailto(email)} onClick={onConsult} variant="contained" size="large" startIcon={<MailOutlineRoundedIcon />} endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} data-cursor={tr('메일 쓰기', 'Write')} sx={PRIMARY_SHINE}>
@@ -412,17 +447,17 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
             </Magnetic>
           </Box>
           {/* 3순위: 이력서·About + 소셜 아이콘 (값이 있는 것만) */}
-          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1, md: 1.5 }, mt: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', columnGap: mobile ? 1 : 1.5, rowGap: 1, mt: mobile ? 1.5 : 2, '& > .MuiButton-root': { minHeight: 44, px: 1.25 } }}>
             {isHttpUrl(info.resumeUrl ?? '') && (
-              <Button href={info.resumeUrl ?? ''} target="_blank" rel="noopener noreferrer" startIcon={<FileDownloadOutlinedIcon />} sx={{ ml: -1, color: tokens.navy, fontWeight: 600, '&:hover': { bgcolor: tokens.navySoft } }}>
+              <Button href={info.resumeUrl ?? ''} target="_blank" rel="noopener noreferrer" startIcon={<FileDownloadOutlinedIcon />} sx={{ ml: mobile ? 0 : -1.25, color: tokens.navy, fontWeight: 600, '&:hover': { bgcolor: tokens.navySoft } }}>
                 {tr('이력서 (PDF)', 'Résumé (PDF)')}
               </Button>
             )}
-            <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={{ ml: isHttpUrl(info.resumeUrl ?? '') ? 0 : -1, color: tokens.muted, ...ARROW_HOVER, '&:hover': { color: tokens.navy, bgcolor: 'transparent' } }}>
+            <Button component={RouterLink} to="/about" endIcon={<ArrowForwardRoundedIcon className="cta-arrow" />} sx={{ ml: isHttpUrl(info.resumeUrl ?? '') || mobile ? 0 : -1.25, color: tokens.muted, ...ARROW_HOVER, '&:hover': { color: tokens.navy, bgcolor: 'transparent' } }}>
               {tr('About Me 자세히 보기', 'More about me')}
             </Button>
             {(isHttpUrl(info.linkedin) || isHttpUrl(info.github ?? '')) && (
-              <Box component="ul" aria-label={tr('소셜 링크', 'Social links')} sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', gap: 1, ml: { sm: 'auto', md: 0 } }}>
+              <Box component="ul" aria-label={tr('소셜 링크', 'Social links')} sx={{ listStyle: 'none', m: 0, p: 0, display: 'flex', gap: 1.25, ml: tablet && !twoCol ? 'auto' : 0, width: mobile ? '100%' : 'auto', mt: mobile ? 0.5 : 0 }}>
                 {isHttpUrl(info.linkedin) && (
                   <li>
                     <Tooltip title={tr('LinkedIn (새 탭)', 'LinkedIn (new tab)')}>
@@ -448,11 +483,14 @@ export default memo(function HomeHero({ info, showProfile, metrics, tech, projec
       </Box>
       {/* 오른쪽: 전문 영역 네트워크 */}
       <Reveal delay={0.25}>
-        <HeroNetwork domains={domains} links={links} projects={projects} onOpenProject={onOpenProject} highlight={highlight} still={still} />
+        {/* 세로로 쌓이는 태블릿에서는 네트워크가 화면을 다 차지하지 않게 폭을 제한 */}
+        <Box sx={{ maxWidth: tablet && !twoCol ? 620 : 'none', mx: 'auto' }}>
+          <HeroNetwork domains={domains} links={links} projects={projects} onOpenProject={onOpenProject} highlight={highlight} still={still} />
+        </Box>
       </Reveal>
       </Box>
       {/* 스크롤 유도 — 누르면 다음 구역(일하는 방식)으로 부드럽게 */}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: { xs: 4, md: 6 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'center', mt: mobile ? 3 : desktop ? 6 : 5 }}>
         <ButtonBase
           onClick={goNext}
           aria-label={tr('다음 구역으로 이동: 일하는 방식', 'Scroll to the next section: how I work')}

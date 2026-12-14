@@ -30,7 +30,7 @@ export default function ContactActions({ info, size = 'medium' }: { info: BasicI
   }
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', '@media (pointer: coarse)': { gap: 1.25, '& .MuiButton-root, & .MuiIconButton-root': { minHeight: 44 }, '& .MuiIconButton-root': { minWidth: 44 } } }}>
       {hasEmail ? (
         <Box sx={{ display: 'inline-flex', alignItems: 'center', border: `1px solid ${tokens.lineStrong}`, borderRadius: 999 }}>
           <Button

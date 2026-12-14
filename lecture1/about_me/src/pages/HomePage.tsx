@@ -14,7 +14,7 @@ import SectionHeader from '../components/common/SectionHeader'
 import { OPEN_HOME_SETTINGS } from '../components/edit/HomeSettingsDialog'
 import CareerJourney from '../components/home/CareerJourney'
 import CompetencyGrid from '../components/home/CompetencyGrid'
-import HomeHero, { countSolutions, HERO_TECH_IDS, publishedProjects } from '../components/home/HomeHero'
+import HomeHero, { countSolutions, HERO_TECH_IDS, publishedProjects, useHeroLayout } from '../components/home/HomeHero'
 import HomePrinciples from '../components/home/HomePrinciples'
 import HomeProjects from '../components/home/HomeProjects'
 import HomeSkeleton from '../components/home/HomeSkeleton'
@@ -37,6 +37,7 @@ import RiseText from '../components/fx/RiseText'
 export default function HomePage() {
   const { data, editMode, hydrated } = useAboutMe()
   const home = useHomeData()
+  const heroLayout = useHeroLayout()
   const { projects: allProjects } = useProjects()
   const [projectId, setProjectId] = useState<string | null>(null)
   const [viewer, setViewer] = useState<{ id: string; index: number } | null>(null)
@@ -107,7 +108,7 @@ export default function HomePage() {
         </Container>
       )}
 
-      <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: { xs: 6, md: 12 } }}>
+      <Container maxWidth="lg" component="section" aria-labelledby="home-title" sx={{ pt: heroLayout.desktop ? 12 : heroLayout.tablet ? 8 : 4, px: heroLayout.mobile ? 2.5 : heroLayout.tablet ? 4 : undefined }}>
         <HomeHero info={data.basicInfo} showProfile={home.settings.showProfile} metrics={home.metrics} tech={heroTech} projectsOnHome={home.sections.some((v) => byId.get(v.id)?.kind === 'projects')} featured={home.projects[0] ?? null} solutionCount={countSolutions(allProjects)} projects={publishedProjects(allProjects)} onOpenProject={setProjectId} domains={data.domains} links={data.domainLinks} still={editMode} />
         {home.metrics.length > 0 && (
           <Box sx={{ mt: { xs: 6, md: 9 } }}>
