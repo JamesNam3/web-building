@@ -39,6 +39,8 @@ export const aboutMeData: AboutMeData = {
     email: 'namseonghwe@naver.com',
     emailUser: 'namseonghwe',
     linkedin: 'https://kr.linkedin.com/in/james-nam-4784491b0',
+    github: 'https://github.com/JamesNam3',
+    resumeUrl: 'https://drive.google.com/file/d/1R7lGsniNxjN41P-hplUQKR98trldfVhq/view?usp=sharing',
     headline: 'From Business to Artificial Intelligence',
     intro:
       '경영과 경제에 대한 전문성을 바탕으로 기업의 문제를 분석하고, 데이터와 인공지능을 활용하여 해결책을 설계하며, 실제 산업 현장에서 활용할 수 있는 시스템을 구현합니다.',
